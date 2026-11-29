@@ -561,9 +561,9 @@
     renderSchedules();
   }
 
-  async function init() {
+    async function init() {
     if (!client) {
-      window.location.replace("admin.html");
+      window.location.replace("login.html");
       return;
     }
 
@@ -571,7 +571,7 @@
       await client.auth.getSession();
 
     if (sessionError || !sessionData.session) {
-      window.location.replace("admin.html");
+      window.location.replace("login.html");
       return;
     }
 
@@ -581,14 +581,14 @@
       .eq("user_id", sessionData.session.user.id)
       .maybeSingle();
 
-       if (
+    if (
       profileError ||
       !profile ||
       !profile.is_active ||
       !["admin", "wakakur"].includes(profile.role)
     ) {
-      content.innerHTML = "";
-      showMessage("Anda tidak memiliki akses ke halaman ini.", "error");
+      await client.auth.signOut();
+      window.location.replace("login.html");
       return;
     }
 
