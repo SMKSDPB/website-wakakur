@@ -3,7 +3,7 @@
   const client = window.supabaseClient;
 
   if (!client) {
-    window.location.replace("admin.html");
+    window.location.replace("login.html");
     return;
   }
 
@@ -11,7 +11,7 @@
     await client.auth.getSession();
 
   if (sessionError || !sessionData.session) {
-    window.location.replace("admin.html");
+    window.location.replace("login.html");
     return;
   }
 
@@ -30,7 +30,7 @@
     !["admin", "wakakur"].includes(profile.role)
   ) {
     await client.auth.signOut();
-    window.location.replace("admin.html");
+    window.location.replace("login.html");
     return;
   }
 
@@ -55,6 +55,6 @@
       return;
     }
 
-    window.location.replace("admin.html");
+    window.location.replace("login.html");
   });
 })();
