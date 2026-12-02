@@ -102,36 +102,42 @@
     document.getElementById(cancelId).hidden = true;
   }
 
-  async function checkAccess() {
-    const { data: sessionData, error: sessionError } =
-      await client.auth.getSession();
-
-    if (sessionError || !sessionData.session) {
-      window.location.replace("admin.html");
-      return false;
-    }
-
-    const user = sessionData.session.user;
-
-    const { data: profile, error: profileError } = await client
-      .from("profiles")
-      .select("full_name, role, is_active")
-      .eq("user_id", user.id)
-      .maybeSingle();
-
-    if (
-      profileError ||
-      !profile ||
-      !profile.is_active ||
-      !["admin", "wakakur"].includes(profile.role)
-    ) {
-      await client.auth.signOut();
-      window.location.replace("admin.html");
-      return false;
-    }
-
-    return true;
+  
+async function checkAccess() {
+  if (!client) {
+    window.location.replace("login.html");
+    return false;
   }
+
+  const { data: sessionData, error: sessionError } =
+    await client.auth.getSession();
+
+  if (sessionError || !sessionData.session) {
+    window.location.replace("login.html");
+    return false;
+  }
+
+  const user = sessionData.session.user;
+
+  const { data: profile, error: profileError } = await client
+    .from("profiles")
+    .select("full_name, role, is_active")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (
+    profileError ||
+    !profile ||
+    !profile.is_active ||
+    !["admin", "wakakur"].includes(profile.role)
+  ) {
+    await client.auth.signOut();
+    window.location.replace("login.html");
+    return false;
+  }
+
+  return true;
+}
 
   function renderTeachers() {
     const body = document.getElementById("teacherTableBody");
