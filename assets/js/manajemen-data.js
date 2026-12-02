@@ -34,7 +34,7 @@
 
   if (!client) {
     alert("Koneksi database belum tersedia.");
-    window.location.replace("admin.html");
+    window.location.replace("login.html");
     return;
   }
 
