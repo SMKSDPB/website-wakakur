@@ -5,5 +5,9 @@
 window.WAKAKUR_DATA = {
   announcements: [],
   events: [],
-  calendar: {year:2026, month:10, markedDays:[]}
+  calendar: {
+  year: new Date().getFullYear(),
+  month: new Date().getMonth(),
+  markedDays: []
+}
 };
