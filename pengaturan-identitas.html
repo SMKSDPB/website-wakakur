@@ -1,1 +1,100 @@
 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Pengaturan Identitas Website</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    body {
+      margin: 0;
+      background: #f5f5f5;
+      font-family: Arial, sans-serif;
+    }
+    .admin-header {
+      background: #901518;
+      color: white;
+      padding: 20px;
+    }
+    .container {
+      max-width: 850px;
+      margin: 30px auto;
+      padding: 0 18px;
+    }
+    .setting-card {
+      background: white;
+      padding: 22px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      border: 1px solid #eee;
+    }
+    .preview {
+      width: 180px;
+      height: 150px;
+      object-fit: contain;
+      display: block;
+      margin: 15px 0;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: #fafafa;
+    }
+    input {
+      display: block;
+      margin: 12px 0;
+      max-width: 100%;
+    }
+    button, .back-link {
+      display: inline-block;
+      background: #901518;
+      color: white;
+      padding: 10px 15px;
+      border: 0;
+      border-radius: 5px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    button:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+    #status {
+      margin: 18px 0;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="admin-header">
+    <h1>Pengaturan Identitas Website</h1>
+    <p>Kelola logo sekolah dan foto Wakakur.</p>
+  </header>
+
+  <main class="container">
+    <section class="setting-card">
+      <h2>Logo Sekolah</h2>
+      <img id="logoPreview" class="preview" alt="Pratinjau logo sekolah">
+      <input type="file" id="logoInput" accept="image/png,image/jpeg,image/webp">
+      <button id="saveLogo">Ganti Logo</button>
+    </section>
+
+    <section class="setting-card">
+      <h2>Foto Wakakur</h2>
+      <img id="photoPreview" class="preview" alt="Pratinjau foto Wakakur">
+      <input type="file" id="photoInput" accept="image/png,image/jpeg,image/webp">
+      <button id="savePhoto">Ganti Foto</button>
+    </section>
+
+    <p id="status" role="status"></p>
+    <a class="back-link" href="dashboard-admin.html">Kembali ke Dashboard</a>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase.js"></script>
+  <script src="assets/js/pengaturan-identitas.js"></script>
+
+</body>
+</html>
+
