@@ -291,4 +291,23 @@ main.container > p:last-child {
 main > section[hidden] {
   display: none !important;
 }
+/* STICKY FOOTER KHUSUS HALAMAN UTAMA */
+html,
+body {
+  min-height: 100%;
+}
+
+body:has(#konten) {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+body:has(#konten) > #konten {
+  flex: 1;
+}
+
+body:has(#konten) > .site-footer {
+  margin-top: auto;
+}
 
