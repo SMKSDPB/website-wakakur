@@ -286,3 +286,9 @@ main.container > p:last-child {
     min-height: 205px;
   }
 }
+
+/* NAVIGASI HALAMAN UTAMA BERBASIS MENU */
+main > section[hidden] {
+  display: none !important;
+}
+
