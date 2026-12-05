@@ -324,6 +324,83 @@
       });
     });
   }
+  
+  // NAVIGASI KONTEN BERDASARKAN MENU
+  const mainSections = Array.from(
+    document.querySelectorAll("#konten > section")
+  );
+
+  const validViewIds = new Set(
+    mainSections
+      .filter(section => section.id)
+      .map(section => section.id)
+  );
+
+  const quickStrip = document.querySelector("#konten > .quick-strip");
+
+  function showView(viewId, updateHistory = false) {
+    if (!validViewIds.has(viewId)) {
+      viewId = "beranda";
+    }
+
+    mainSections.forEach(section => {
+      if (section === quickStrip) {
+        section.hidden = viewId !== "beranda";
+      } else {
+        section.hidden = section.id !== viewId;
+      }
+    });
+
+    // Tandai menu yang sedang aktif
+    document.querySelectorAll(".main-nav a[href^='#']").forEach(link => {
+      const active = link.getAttribute("href") === `#${viewId}`;
+
+      link.classList.toggle("active", active);
+
+      if (active) {
+        link.setAttribute("aria-current", "page");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+
+    // Perbarui alamat halaman agar navigasi bisa kembali/maju
+    if (
+      updateHistory &&
+      window.location.hash !== `#${viewId}`
+    ) {
+      history.pushState(null, "", `#${viewId}`);
+    }
+
+    // Kembali ke bagian atas setelah berpindah menu
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+  }
+
+  // Tangani klik menu, tombol pintasan, dan tombol di Beranda
+  document.addEventListener("click", event => {
+    const link = event.target.closest("a[href^='#']");
+
+    if (!link) return;
+
+    const viewId = link.getAttribute("href").slice(1);
+
+    if (!validViewIds.has(viewId)) return;
+
+    event.preventDefault();
+    showView(viewId, true);
+  });
+
+  // Ikuti tombol kembali dan maju pada browser
+  window.addEventListener("popstate", () => {
+    showView(window.location.hash.slice(1));
+  });
+
+  // Tentukan tampilan pertama saat website dibuka
+  showView(window.location.hash.slice(1));
+
 
   // Tampilkan data awal dan ambil data terbaru dari Supabase
   loadPublicData().catch(error => {
