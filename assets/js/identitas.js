@@ -27,17 +27,21 @@
       logoContainer.replaceChildren(logo);
     }
 
-    // Memasang foto Wakakur
-    const photoContainer = document.querySelector(".welcome-mark");
+    // Memasang foto dan nama Wakakur
+const photoContainer = document.querySelector(".welcome-mark");
 
-    if (photoContainer && data.wakakur_photo_url) {
-      const photo = document.createElement("img");
-      photo.src = data.wakakur_photo_url;
-      photo.alt = "Foto Wakil Kepala Sekolah Bidang Kurikulum";
-      photo.className = "wakakur-photo";
-      photoContainer.replaceChildren(photo);
-    }
+if (photoContainer && data.wakakur_photo_url) {
+  const photo = document.createElement("img");
+  photo.src = data.wakakur_photo_url;
+  photo.alt = "Foto Wakil Kepala Sekolah Bidang Kurikulum";
+  photo.className = "wakakur-photo";
 
+  const name = document.createElement("strong");
+  name.className = "wakakur-name";
+  name.textContent = "Paulus Parco Rao,S.Pd.,Gr.";
+
+  photoContainer.replaceChildren(photo, name);
+}
   } catch (error) {
     console.error("Gagal memuat identitas website:", error);
   }
