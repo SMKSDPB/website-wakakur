@@ -354,3 +354,9 @@ body:has(#konten) > .site-footer {
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
+/* PERBAIKAN TEKS BAGIAN PROFIL */
+#profil .section-copy > p {
+  text-align: justify;
+  text-justify: inter-word;
+  line-height: 1.8;
+}
