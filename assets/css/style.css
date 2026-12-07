@@ -310,4 +310,47 @@ body:has(#konten) > #konten {
 body:has(#konten) > .site-footer {
   margin-top: auto;
 }
+/* PENYEMPURNAAN TAMPILAN SAMBUTAN WAKAKUR */
 
+/* Paragraf rata kiri dan kanan */
+.welcome-copy > p {
+  text-align: justify;
+  text-justify: inter-word;
+  line-height: 1.8;
+}
+
+/* Tata letak foto dan nama Wakakur */
+.welcome-mark {
+  width: 100%;
+  max-width: 190px;
+  min-height: 0;
+  height: auto;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Foto Wakakur */
+.wakakur-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 300px;
+  object-fit: cover;
+  border-radius: 16px;
+}
+
+/* Nama Wakakur di bawah foto */
+.wakakur-name {
+  display: block;
+  width: 100%;
+  text-align: center;
+  color: var(--maroon);
+  font-family: Manrope, sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
