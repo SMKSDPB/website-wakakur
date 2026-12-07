@@ -360,3 +360,106 @@ body:has(#konten) > .site-footer {
   text-justify: inter-word;
   line-height: 1.8;
 }
+
+/* =====================================
+   GALERI SMKS DUA PUTRA BIINMAFFO
+===================================== */
+
+.school-gallery {
+  margin-top: 65px;
+}
+
+.gallery-title {
+  margin-bottom: 25px;
+  color: var(--maroon);
+}
+
+.gallery-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 25px;
+}
+
+.gallery-filter {
+  padding: 10px 16px;
+  border: 1px solid rgba(144, 21, 24, 0.25);
+  border-radius: 30px;
+  background: #fff;
+  color: var(--maroon);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.gallery-filter:hover,
+.gallery-filter.active {
+  background: var(--maroon);
+  color: #fff;
+  border-color: var(--maroon);
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.gallery-grid .empty-state {
+  grid-column: 1 / -1;
+  padding: 35px 20px;
+  border: 1px dashed rgba(144, 21, 24, 0.3);
+  border-radius: 14px;
+  background: #fff;
+  text-align: center;
+}
+
+.gallery-grid .empty-state strong {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--maroon);
+}
+
+.gallery-grid .empty-state p {
+  margin: 0;
+  color: var(--muted, #666);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* Tampilan tablet */
+@media (max-width: 768px) {
+  .school-gallery {
+    margin-top: 45px;
+  }
+
+  .gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+/* Tampilan ponsel */
+@media (max-width: 480px) {
+  .gallery-title {
+    font-size: 22px;
+  }
+
+  .gallery-categories {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 10px;
+    scrollbar-width: thin;
+  }
+
+  .gallery-filter {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .gallery-grid {
+    grid-template-columns: 1fr;
+  }
+}
