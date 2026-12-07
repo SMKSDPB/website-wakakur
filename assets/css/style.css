@@ -495,3 +495,62 @@ body:has(#konten) > .site-footer {
   font-size: 13px;
   line-height: 1.5;
 }
+
+/* LIGHTBOX GALERI */
+
+.gallery-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+  background: rgba(0, 0, 0, 0.92);
+}
+
+.gallery-lightbox img {
+  display: block;
+  max-width: 90%;
+  max-height: 85vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.gallery-lightbox-close {
+  position: absolute;
+  top: 20px;
+  right: 25px;
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--maroon);
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.gallery-lightbox-close:hover {
+  background: var(--gold);
+}
+
+@media (max-width: 480px) {
+  .gallery-lightbox {
+    padding: 12px;
+  }
+
+  .gallery-lightbox img {
+    max-width: 100%;
+    max-height: 80vh;
+  }
+
+  .gallery-lightbox-close {
+    top: 12px;
+    right: 12px;
+  }
+}
+
