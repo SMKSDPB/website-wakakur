@@ -1,0 +1,404 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Pembuat Jadwal Otomatis - Website Wakakur</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+
+  <style>
+    body {
+      margin: 0;
+      background: #f5f5f5;
+      font-family: Arial, sans-serif;
+      color: #333;
+    }
+
+    .admin-header {
+      background: #901518;
+      color: white;
+      padding: 20px;
+    }
+
+    .admin-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .admin-header h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+    }
+
+    .admin-container {
+      max-width: 1150px;
+      margin: 30px auto;
+      padding: 0 18px;
+    }
+
+    .panel {
+      background: white;
+      padding: 22px;
+      border-radius: 10px;
+      border: 1px solid #eee;
+      margin-bottom: 20px;
+    }
+
+    .panel h2 {
+      color: #901518;
+      margin-top: 0;
+      font-size: 20px;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .form-group label {
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 11px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 15px;
+      background: white;
+    }
+
+    .admin-button {
+      display: inline-block;
+      background: #901518;
+      color: white;
+      padding: 11px 17px;
+      border-radius: 5px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .admin-button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    .logout {
+      background: #f5d66e;
+      color: #333;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .info-box {
+      background: #fff8e5;
+      border-left: 4px solid #f5d66e;
+      padding: 14px;
+      border-radius: 5px;
+      line-height: 1.6;
+      margin-top: 16px;
+    }
+
+    .status-message {
+      padding: 13px;
+      background: #f5f5f5;
+      border-radius: 5px;
+      line-height: 1.6;
+      margin-top: 15px;
+      white-space: pre-line;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    .schedule-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 650px;
+      margin-top: 15px;
+    }
+
+    .schedule-table th,
+    .schedule-table td {
+      border: 1px solid #ddd;
+      padding: 11px;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    .schedule-table th {
+      background: #901518;
+      color: white;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin: 5px 0 25px;
+      color: #901518;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    @media (max-width: 600px) {
+      .admin-header h1 {
+        font-size: 20px;
+      }
+
+      .panel {
+        padding: 16px;
+      }
+
+      .button-row .admin-button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="admin-header">
+    <div class="admin-top">
+      <div>
+        <h1>Pembuat Jadwal Pembelajaran Otomatis</h1>
+        <div>Administrasi Kurikulum SMKS Dua Putra Biinmaffo</div>
+      </div>
+
+      <button class="admin-button logout" id="logoutButton">
+        Keluar
+      </button>
+    </div>
+  </header>
+
+  <main class="admin-container">
+
+    <section class="panel">
+      <h2>Informasi Pengelola</h2>
+      <p>
+        Pengguna: <strong id="adminName">Memeriksa...</strong>
+      </p>
+      <p>
+        Hak akses: <strong id="adminRole">Memeriksa...</strong>
+      </p>
+    </section>
+
+    <section class="panel">
+      <h2>Pengaturan Penjadwalan</h2>
+
+      <p>
+        Pilih tahun pelajaran dan semester untuk memulai pemeriksaan
+        penugasan mengajar seluruh kelas.
+      </p>
+
+      <div class="filter-grid">
+        <div class="form-group">
+          <label for="academicYear">Tahun Pelajaran</label>
+          <input
+            type="text"
+            id="academicYear"
+            value="2026/2027"
+            maxlength="9"
+            placeholder="Contoh: 2026/2027"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="semester">Semester</label>
+          <select id="semester">
+            <option value="Ganjil">Ganjil</option>
+            <option value="Genap">Genap</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <strong>Ketentuan waktu pembelajaran</strong>
+        <ul>
+          <li>Senin sampai Jumat.</li>
+          <li>Blok 1: 07.30–09.00.</li>
+          <li>Istirahat: 09.00–09.15.</li>
+          <li>Blok 2: 09.15–10.45.</li>
+          <li>Istirahat: 10.45–11.00.</li>
+          <li>Blok 3: 11.00–12.30.</li>
+          <li>Literasi: 12.30–13.30.</li>
+          <li>Setiap blok pembelajaran berdurasi 90 menit.</li>
+        </ul>
+      </div>
+
+      <div class="button-row">
+        <button class="admin-button" id="loadAssignmentsButton">
+          Periksa Data Penugasan
+        </button>
+
+        <button class="admin-button" id="generateButton" disabled>
+          Buat Jadwal Otomatis
+        </button>
+      </div>
+
+      <div
+        class="status-message"
+        id="statusMessage"
+        role="status"
+        aria-live="polite"
+      >
+        Silakan pilih tahun pelajaran dan semester, kemudian periksa data penugasan.
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Hasil Pemeriksaan Penugasan</h2>
+
+      <div class="table-wrapper">
+        <table class="schedule-table">
+          <thead>
+            <tr>
+              <th>No.</th>
+              <th>Nama Guru</th>
+              <th>Kelas</th>
+              <th>Mata Pelajaran</th>
+              <th>Pertemuan/Minggu</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+
+          <tbody id="assignmentTableBody">
+            <tr>
+              <td colspan="6">
+                Belum ada data yang diperiksa.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Pratinjau Jadwal Otomatis</h2>
+
+      <p id="scheduleSummary">
+        Jadwal belum dibuat.
+      </p>
+
+      <div class="table-wrapper">
+        <table class="schedule-table">
+          <thead>
+            <tr>
+              <th>Hari</th>
+              <th>Waktu</th>
+              <th>Kelas</th>
+              <th>Mata Pelajaran</th>
+              <th>Guru</th>
+            </tr>
+          </thead>
+
+          <tbody id="scheduleTableBody">
+            <tr>
+              <td colspan="5">
+                Belum ada hasil penjadwalan.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <a class="back-link" href="administrasi-kurikulum.html">
+      ← Kembali ke Administrasi Kurikulum
+    </a>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase.js"></script>
+
+  <script>
+    (async function () {
+      const client = window.supabaseClient;
+
+      if (!client) {
+        window.location.replace("login.html");
+        return;
+      }
+
+      const { data: sessionData, error: sessionError } =
+        await client.auth.getSession();
+
+      if (sessionError || !sessionData.session) {
+        window.location.replace("login.html");
+        return;
+      }
+
+      const user = sessionData.session.user;
+
+      const { data: profile, error: profileError } = await client
+        .from("profiles")
+        .select("full_name, role, is_active")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (
+        profileError ||
+        !profile ||
+        !profile.is_active ||
+        !["admin", "wakakur"].includes(profile.role)
+      ) {
+        await client.auth.signOut();
+        window.location.replace("login.html");
+        return;
+      }
+
+      document.getElementById("adminName").textContent =
+        profile.full_name || user.email;
+
+      document.getElementById("adminRole").textContent =
+        profile.role.toUpperCase();
+
+      const logoutButton = document.getElementById("logoutButton");
+
+      logoutButton.addEventListener("click", async function () {
+        logoutButton.disabled = true;
+        logoutButton.textContent = "Keluar...";
+
+        const { error } = await client.auth.signOut();
+
+        if (error) {
+          logoutButton.disabled = false;
+          logoutButton.textContent = "Keluar";
+          alert("Gagal keluar. Silakan coba kembali.");
+          return;
+        }
+
+        window.location.replace("login.html");
+      });
+    })();
+  </script>
+
+  <script src="assets/js/pembuat-jadwal.js"></script>
+
+</body>
+</html>
