@@ -1,1 +1,248 @@
 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Administrasi Kurikulum - Website Wakakur</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+
+  <style>
+    body {
+      margin: 0;
+      background: #f5f5f5;
+      font-family: Arial, sans-serif;
+    }
+
+    .admin-header {
+      background: #901518;
+      color: white;
+      padding: 20px;
+    }
+
+    .admin-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .admin-header h1 {
+      margin: 0 0 6px;
+    }
+
+    .admin-container {
+      max-width: 1100px;
+      margin: 30px auto;
+      padding: 0 18px;
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+      margin-top: 25px;
+    }
+
+    .admin-card {
+      background: white;
+      padding: 22px;
+      border-radius: 10px;
+      border: 1px solid #eee;
+    }
+
+    .admin-card h2 {
+      color: #901518;
+      font-size: 19px;
+      margin-top: 0;
+    }
+
+    .admin-card p {
+      color: #555;
+      line-height: 1.6;
+    }
+
+    .admin-button {
+      display: inline-block;
+      background: #901518;
+      color: white;
+      padding: 10px 15px;
+      border-radius: 5px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .logout {
+      background: #f5d66e;
+      color: #333;
+      font-weight: bold;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-top: 25px;
+      color: #901518;
+      font-weight: bold;
+      text-decoration: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="admin-header">
+    <div class="admin-top">
+      <div>
+        <h1>Administrasi Kurikulum</h1>
+        <div>Pusat Pengelolaan Administrasi Bidang Kurikulum</div>
+      </div>
+
+      <button class="admin-button logout" id="logoutButton">
+        Keluar
+      </button>
+    </div>
+  </header>
+
+  <main class="admin-container">
+
+    <h2>Selamat datang, <span id="adminName">Pengelola</span></h2>
+    <p>Hak akses: <strong id="adminRole">Memeriksa...</strong></p>
+
+    <p>
+      Pilih layanan administrasi kurikulum yang ingin dikelola.
+    </p>
+
+    <section class="admin-grid">
+
+      <article class="admin-card">
+        <h2>1. Pembuat Jadwal Pembelajaran Otomatis</h2>
+        <p>Menyusun rancangan jadwal pembelajaran berdasarkan guru, kelas, mata pelajaran, dan beban mengajar.</p>
+        <span>Dalam tahap pengembangan</span>
+      </article>
+
+      <article class="admin-card">
+        <h2>2. Kalender Pendidikan Internal</h2>
+        <p>Mengelola kalender kegiatan akademik dan agenda internal sekolah.</p>
+        <span>Dalam tahap pengembangan</span>
+      </article>
+
+      <article class="admin-card">
+        <h2>3. Program Kerja Wakakur</h2>
+        <p>Menyusun, menyimpan, dan memantau pelaksanaan program kerja bidang kurikulum.</p>
+        <span>Dalam tahap pengembangan</span>
+      </article>
+
+      <article class="admin-card">
+        <h2>4. Pembagian Tugas dan Beban Mengajar</h2>
+        <p>Mengelola pembagian tugas guru serta memantau pemenuhan beban mengajar.</p>
+        <span>Dalam tahap pengembangan</span>
+      </article>
+
+      <article class="admin-card">
+        <h2>5. Administrasi Supervisi Akademik</h2>
+        <p>Mengelola jadwal, instrumen, catatan, dan hasil supervisi akademik guru.</p>
+        <span>Dalam tahap pengembangan</span>
+      </article>
+
+      <article class="admin-card">
+        <h2>6. Monitoring Pembelajaran</h2>
+        <p>Memantau pelaksanaan pembelajaran dan tindak lanjut kegiatan akademik.</p>
+        <span>Dalam tahap pengembangan</span>
+      </article>
+
+      <article class="admin-card">
+        <h2>7. Modul Ajar Checker</h2>
+        <p>Memeriksa kelengkapan dan kualitas Modul Ajar berdasarkan standar nasional serta instrumen sekolah.</p>
+        <span>Dalam tahap pengembangan</span>
+      </article>
+
+      <article class="admin-card">
+        <h2>8. Arsip dan Pengumpulan Dokumen Guru</h2>
+        <p>Mengelola pengumpulan, pemeriksaan, penyimpanan, dan pengarsipan dokumen guru.</p>
+        <span>Dalam tahap pengembangan</span>
+      </article>
+
+      <article class="admin-card">
+        <h2>9. Rekapitulasi dan Laporan Kurikulum</h2>
+        <p>Menyusun rekapitulasi data serta laporan administrasi bidang kurikulum.</p>
+        <span>Dalam tahap pengembangan</span>
+      </article>
+
+    </section>
+
+    <a class="back-link" href="dashboard-admin.html">
+      ← Kembali ke Dashboard Wakakur
+    </a>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase.js"></script>
+
+  <script>
+    (async function () {
+      const client = window.supabaseClient;
+
+      if (!client) {
+        window.location.replace("login.html");
+        return;
+      }
+
+      const { data: sessionData, error: sessionError } =
+        await client.auth.getSession();
+
+      if (sessionError || !sessionData.session) {
+        window.location.replace("login.html");
+        return;
+      }
+
+      const user = sessionData.session.user;
+
+      const { data: profile, error: profileError } = await client
+        .from("profiles")
+        .select("full_name, role, is_active")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (
+        profileError ||
+        !profile ||
+        !profile.is_active ||
+        !["admin", "wakakur"].includes(profile.role)
+      ) {
+        await client.auth.signOut();
+        window.location.replace("login.html");
+        return;
+      }
+
+      document.getElementById("adminName").textContent =
+        profile.full_name || user.email;
+
+      document.getElementById("adminRole").textContent =
+        profile.role.toUpperCase();
+
+      const logoutButton = document.getElementById("logoutButton");
+
+      logoutButton.addEventListener("click", async function () {
+        logoutButton.disabled = true;
+        logoutButton.textContent = "Keluar...";
+
+        const { error } = await client.auth.signOut();
+
+        if (error) {
+          logoutButton.disabled = false;
+          logoutButton.textContent = "Keluar";
+          alert("Gagal keluar. Silakan coba kembali.");
+          return;
+        }
+
+        window.location.replace("login.html");
+      });
+    })();
+  </script>
+
+</body>
+</html>
