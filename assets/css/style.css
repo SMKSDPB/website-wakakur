@@ -553,4 +553,9 @@ body:has(#konten) > .site-footer {
     right: 12px;
   }
 }
-
+/* PERBAIKAN PARAGRAF PENGUMUMAN */
+.announcement-card p {
+  text-align: justify;
+  text-justify: inter-word;
+  line-height: 1.8;
+}
