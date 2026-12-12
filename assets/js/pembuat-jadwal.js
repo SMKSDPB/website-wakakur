@@ -104,8 +104,8 @@
       }
 
       if (
-        !Number.isInteger(item.hours_per_week) ||
-        item.hours_per_week <= 0
+        !Number.isInteger(Number(item.hours_per_week)) ||
+        Number(item.hours_per_week) <= 0
       ) {
         return "Jumlah pertemuan salah satu penugasan tidak valid.";
       }
@@ -125,88 +125,85 @@
 
     for (const ids of classNames.values()) {
       if (ids.size > 1) {
-        return "Ada dua ID kelas dengan nama yang sama setelah normalisasi. Periksa data kelas terlebih dahulu.";
+        return "Ada dua ID kelas dengan nama yang sama. Periksa data kelas.";
       }
     }
 
     return null;
   }
 
-  function renderAssignments() {
-    if (!assignments.length) {
-      assignmentBody.innerHTML = `
-        <tr><td colspan="6">Belum ada data penugasan.</td></tr>
-      `;
-      return;
-    }
-
-    const groups = duplicateGroups(assignments);
-
-    assignmentBody.innerHTML = assignments.map((item, index) => {
-      const key = `${item.class_id}|${item.subject_id}`;
-      const duplicate = groups.get(key).length > 1;
-
-      let state = "Siap digunakan";
-
-      if (duplicate) state = "Periksa penugasan ganda";
-
-      if (
-        !item.teacher?.full_name ||
-        !item.class?.class_name ||
-        !item.subject?.subject_name ||
-        !Number.isInteger(item.hours_per_week) ||
-        item.hours_per_week <= 0
-      ) {
-        state = "Data tidak valid";
-      }
-
-      const disabled = state === "Data tidak valid";
-
-      return `
-        <tr>
-          <td>${index + 1}</td>
-          <td>${escapeHTML(item.teacher?.full_name || "-")}</td>
-          <td>${escapeHTML(item.class?.class_name || "-")}</td>
-          <td>${escapeHTML(item.subject?.subject_name || "-")}</td>
-          <td>${escapeHTML(item.hours_per_week)}</td>
-          <td>
-            <div>${escapeHTML(state)}</div>
-            <label style="display:block;margin-top:6px;">
-              <input
-                type="checkbox"
-                data-assignment-id="${escapeHTML(item.id)}"
-                ${item.includeInSchedule ? "checked" : ""}
-                ${disabled ? "disabled" : ""}
-              >
-              Gunakan penugasan
-            </label>
-          </td>
-        </tr>
-      `;
-    }).join("");
-
-    updateSelectionStatus();
-  }
-
   function updateSelectionStatus() {
     const selected = getSelectedAssignments();
+    const error = validateSelection();
 
     const meetings = selected.reduce(
       (total, item) => total + Number(item.hours_per_week || 0),
       0
     );
 
-    const error = validateSelection();
+    generateButton.disabled =
+      Boolean(error) || !assignmentsChecked;
 
-    message(
-      `Total penugasan: ${assignments.length}. ` +
-      `Dipilih: ${selected.length}. ` +
-      `Kebutuhan: ${meetings} pertemuan/minggu.` +
-      (error ? ` ${error}` : " Pemeriksaan pemilihan selesai."),
-      error ? "error" : "success"
-    );
+    if (error) {
+      message(error, "error");
+    } else {
+      message(
+        `Total penugasan: ${assignments.length}. Dipilih: ${selected.length}. Kebutuhan: ${meetings} pertemuan/minggu. Pemeriksaan pemilihan selesai.`,
+        "success"
+      );
+    }
+  }
 
-    generateButton.disabled = Boolean(error) || !assignmentsChecked;
+  function renderAssignments() {
+    assignmentBody.innerHTML = "";
+
+    if (!assignments.length) {
+      assignmentBody.innerHTML =
+        '<tr><td colspan="6">Tidak ada penugasan ditemukan.</td></tr>';
+      return;
+    }
+
+    assignments.forEach((item, index) => {
+      const row = document.createElement("tr");
+
+      row.innerHTML = `
+        <td>${index + 1}</td>
+        <td>${escapeHTML(item.teacher?.full_name)}</td>
+        <td>${escapeHTML(item.class?.class_name)}</td>
+        <td>${escapeHTML(item.subject?.subject_name)}</td>
+        <td>${Number(item.hours_per_week || 0)}</td>
+        <td>
+          <input
+            type="checkbox"
+            class="assignment-checkbox"
+            data-id="${escapeHTML(item.id)}"
+            ${item.includeInSchedule ? "checked" : ""}
+          >
+        </td>
+      `;
+
+      assignmentBody.appendChild(row);
+    });
+
+    assignmentBody
+      .querySelectorAll(".assignment-checkbox")
+      .forEach((checkbox) => {
+        checkbox.addEventListener("change", () => {
+          const item = assignments.find(
+            (entry) => entry.id === checkbox.dataset.id
+          );
+
+          if (!item) return;
+
+          item.includeInSchedule = checkbox.checked;
+
+          previewSchedules = [];
+          scheduleBody.innerHTML = "";
+          summary("Simulasi perlu dibuat ulang setelah perubahan pilihan.");
+
+          updateSelectionStatus();
+        });
+      });
   }
 
   async function loadAssignments() {
@@ -215,24 +212,27 @@
       return;
     }
 
-    const year = yearInput.value.trim();
+    const academicYear = yearInput.value.trim();
     const semester = semesterInput.value;
 
-    if (!year || !semester) {
+    if (!academicYear || !semester) {
       message("Tahun pelajaran dan semester wajib diisi.", "error");
       return;
     }
 
     loadButton.disabled = true;
     generateButton.disabled = true;
+
+    assignments = [];
+    publishedSchedules = [];
+    previewSchedules = [];
     assignmentsChecked = false;
 
-    previewSchedules = [];
-    scheduleBody.innerHTML =
-      `<tr><td colspan="5">Belum ada hasil penjadwalan.</td></tr>`;
+    assignmentBody.innerHTML = "";
+    scheduleBody.innerHTML = "";
 
-    summary("Jadwal belum dibuat.");
-    message("Sedang membaca data penugasan...");
+    summary("Memuat data penugasan...");
+    message("Mengambil data dari Supabase...");
 
     try {
       const { data, error } = await db
@@ -245,23 +245,11 @@
           hours_per_week,
           academic_year,
           semester,
-          teacher:teachers (
-            full_name,
-            employment_status
-          ),
-          class:classes (
-            id,
-            class_name,
-            grade_level,
-            program_name,
-            academic_year
-          ),
-          subject:subjects (
-            subject_name,
-            subject_code
-          )
+          teacher:teachers(full_name, employment_status),
+          class:classes(id, class_name, grade_level, program_name, academic_year),
+          subject:subjects(subject_name, subject_code)
         `)
-        .eq("academic_year", year)
+        .eq("academic_year", academicYear)
         .eq("semester", semester);
 
       if (error) throw error;
@@ -271,662 +259,462 @@
         includeInSchedule: false
       }));
 
-      const groups = duplicateGroups(assignments);
-
-      groups.forEach((group) => {
-        if (group.length === 1) {
-          const item = group[0];
-
-          item.includeInSchedule = Boolean(
-            item.teacher?.full_name &&
-            item.class?.class_name &&
-            item.subject?.subject_name &&
-            Number.isInteger(item.hours_per_week) &&
-            item.hours_per_week > 0
-          );
-        }
-      });
-
-      assignmentsChecked = true;
       renderAssignments();
 
-      const duplicateCount = [...groups.values()]
-        .filter((group) => group.length > 1).length;
+      assignmentsChecked = true;
+      updateSelectionStatus();
 
-      if (duplicateCount) {
-        message(
-          `Data berhasil dibaca. Ditemukan ${duplicateCount} kelompok penugasan ganda. Tentukan pilihan Wakakur.`,
-          "error"
-        );
-      } else {
-        message(
-          `Data berhasil dibaca: ${assignments.length} penugasan.`,
-          "success"
-        );
+      if (!assignments.length) {
+        message("Tidak ditemukan penugasan pada tahun pelajaran dan semester tersebut.", "error");
       }
+
+      summary(`Ditemukan ${assignments.length} data penugasan.`);
 
     } catch (error) {
       console.error(error);
-      assignments = [];
-      assignmentsChecked = false;
-
-      assignmentBody.innerHTML =
-        `<tr><td colspan="6">Gagal membaca data penugasan.</td></tr>`;
-
-      message(error.message || "Gagal membaca data Supabase.", "error");
-
+      message("Gagal memuat penugasan: " + error.message, "error");
+      summary("Pemuatan data gagal.");
     } finally {
       loadButton.disabled = false;
-      updateSelectionStatus();
     }
   }
 
   function timeToMinutes(value) {
-    const [hour, minute] = value.split(":").map(Number);
-    return hour * 60 + minute;
+    const parts = String(value).split(":");
+    return Number(parts[0]) * 60 + Number(parts[1]);
   }
 
-  function overlaps(startA, endA, startB, endB) {
-    return startA < endB && startB < endA;
+  function getSlot(dayIndex, blockIndex) {
+    return `${dayIndex}-${blockIndex}`;
   }
 
-  function slotKey(dayIndex, blockIndex) {
-    return `${dayIndex}|${blockIndex}`;
-  }
+  function buildSimulation() {
+    const selected = getSelectedAssignments();
 
-  function teacherDayKey(teacherId, dayIndex) {
-    return `${teacherId}|${dayIndex}`;
-  }
+    const slots = [];
 
-  function subjectDayKey(classId, subjectId, dayIndex) {
-    return `${classId}|${subjectId}|${dayIndex}`;
-  }
+    DAYS.forEach((day, dayIndex) => {
+      BLOCKS.forEach((block, blockIndex) => {
+        slots.push({
+          day,
+          dayIndex,
+          block,
+          blockIndex,
+          key: getSlot(dayIndex, blockIndex)
+        });
+      });
+    });
 
-  async function loadPublishedSchedules(year, semester) {
-    const { data, error } = await db
-      .from("schedules")
-      .select(`
-        id,
-        assignment_id,
-        day_name,
-        start_time,
-        end_time,
-        academic_year,
-        semester,
-        assignment:teaching_assignments (
-          id,
-          teacher_id,
-          class_id,
-          subject_id,
-          teacher:teachers(full_name),
-          class:classes(class_name),
-          subject:subjects(subject_name)
-        )
-      `)
-      .eq("academic_year", year)
-      .eq("semester", semester)
-      .eq("is_published", true);
-
-    if (error) throw error;
-
-    return data || [];
-  }
-
-  function buildSimulation(selected, fixedSchedules) {
     const state = {
       teacherBusy: new Set(),
       classBusy: new Set(),
-      subjectDays: new Set(),
+      classSubjectDay: new Set(),
       teacherDayCount: new Map(),
       classBlockCount: new Map(),
-      existingCount: new Map(),
-      result: [],
-      nodes: 0
+      assignmentCount: new Map(),
+      schedules: [],
+      usedSearch: 0
     };
 
-    const dayIndex = new Map(
-      DAYS.map((day, index) => [day.toLowerCase(), index])
-    );
+    const publishedByAssignment = new Map();
 
-    const classDayCount = new Map();
-
-    // Jadwal terpublikasi menjadi jadwal terkunci.
-    for (const schedule of fixedSchedules) {
+    function addLockedSchedule(schedule) {
       const assignment = schedule.assignment;
 
-      if (
-        !assignment ||
-        !assignment.teacher_id ||
-        !assignment.class_id ||
-        !assignment.subject_id
-      ) {
-        throw new Error(
-          "Ada jadwal terpublikasi dengan relasi penugasan tidak lengkap."
-        );
-      }
+      if (!assignment) return;
 
-      const day = dayIndex.get(
-        String(schedule.day_name).toLowerCase()
+      const teacherId = assignment.teacher_id;
+      const classId = assignment.class_id;
+
+      const dayIndex = DAYS.indexOf(schedule.day_name);
+
+      const blockIndex = BLOCKS.findIndex(
+        (block) =>
+          block.start === String(schedule.start_time).slice(0, 5) &&
+          block.end === String(schedule.end_time).slice(0, 5)
       );
 
-      if (day === undefined) {
+      if (dayIndex < 0 || blockIndex < 0) {
         throw new Error(
-          `Hari pada jadwal terkunci tidak dikenal: ${schedule.day_name}`
+          `Jadwal terpublikasi di luar blok waktu yang ditentukan: ${schedule.day_name}.`
         );
       }
 
-      const start = timeToMinutes(schedule.start_time);
-      const end = timeToMinutes(schedule.end_time);
+      const slot = getSlot(dayIndex, blockIndex);
 
-      const matchingBlocks = BLOCKS
-        .map((block, index) => ({
-          index,
-          start: timeToMinutes(block.start),
-          end: timeToMinutes(block.end)
-        }))
-        .filter((block) =>
-          overlaps(start, end, block.start, block.end)
-        );
+      const teacherKey = `${teacherId}|${slot}`;
+      const classKey = `${classId}|${slot}`;
+      const subjectDayKey = `${classId}|${assignment.subject_id}|${dayIndex}`;
+      const teacherDayKey = `${teacherId}|${dayIndex}`;
+      const classKeyDay = `${classId}|${dayIndex}`;
 
       if (
-        matchingBlocks.length !== 1 ||
-        start !== matchingBlocks[0].start ||
-        end !== matchingBlocks[0].end
+        state.teacherBusy.has(teacherKey) ||
+        state.classBusy.has(classKey) ||
+        state.classSubjectDay.has(subjectDayKey)
       ) {
-        throw new Error(
-          `Jadwal terpublikasi ${assignment.class?.class_name || ""} pada ${schedule.day_name} ${schedule.start_time}–${schedule.end_time} tidak sesuai dengan blok resmi. Periksa jadwal tersebut sebelum membuat simulasi.`
-        );
+        throw new Error("Ada benturan pada jadwal yang sudah dipublikasikan. Periksa data jadwal terlebih dahulu.");
       }
 
-      const block = matchingBlocks[0].index;
-      const key = slotKey(day, block);
-
-      const teacherKey = teacherDayKey(assignment.teacher_id, day);
-      const subjectKey = subjectDayKey(
-        assignment.class_id,
-        assignment.subject_id,
-        day
-      );
-
-      if (
-        state.teacherBusy.has(
-          `${assignment.teacher_id}|${key}`
-        ) ||
-        state.classBusy.has(
-          `${assignment.class_id}|${key}`
-        )
-      ) {
-        throw new Error(
-          "Ditemukan benturan pada jadwal yang sudah dipublikasikan. Simulasi dihentikan."
-        );
-      }
-
-      if (state.subjectDays.has(subjectKey)) {
-        throw new Error(
-          "Ditemukan mata pelajaran yang terjadwal lebih dari sekali pada hari yang sama untuk satu kelas."
-        );
-      }
-
-      state.teacherBusy.add(`${assignment.teacher_id}|${key}`);
-      state.classBusy.add(`${assignment.class_id}|${key}`);
-      state.subjectDays.add(subjectKey);
+      state.teacherBusy.add(teacherKey);
+      state.classBusy.add(classKey);
+      state.classSubjectDay.add(subjectDayKey);
 
       state.teacherDayCount.set(
-        teacherKey,
-        (state.teacherDayCount.get(teacherKey) || 0) + 1
+        teacherDayKey,
+        (state.teacherDayCount.get(teacherDayKey) || 0) + 1
       );
-
-      const classBlockKey =
-        `${assignment.class_id}|${block}`;
 
       state.classBlockCount.set(
-        classBlockKey,
-        (state.classBlockCount.get(classBlockKey) || 0) + 1
+        classId,
+        (state.classBlockCount.get(classId) || 0) + 1
       );
 
-      const cdKey = `${assignment.class_id}|${day}`;
+      state.schedules.push({
+        assignment_id: schedule.assignment_id,
+        teacher_id: teacherId,
+        teacher_name: assignment.teacher?.full_name || "-",
+        class_id: classId,
+        class_name: assignment.class?.class_name || "-",
+        subject_id: assignment.subject_id,
+        subject_name: assignment.subject?.subject_name || "-",
+        day: schedule.day_name,
+        dayIndex,
+        blockIndex,
+        start_time: BLOCKS[blockIndex].start,
+        end_time: BLOCKS[blockIndex].end,
+        published: true
+      });
 
-      classDayCount.set(
-        cdKey,
-        (classDayCount.get(cdKey) || 0) + 1
-      );
+      if (!publishedByAssignment.has(schedule.assignment_id)) {
+        publishedByAssignment.set(schedule.assignment_id, []);
+      }
 
-      state.existingCount.set(
-        assignment.id,
-        (state.existingCount.get(assignment.id) || 0) + 1
-      );
+      publishedByAssignment.get(schedule.assignment_id).push(schedule);
     }
 
-    // Hitung kebutuhan pertemuan yang belum terpenuhi.
+    publishedSchedules.forEach(addLockedSchedule);
+
+    for (const [classId, count] of state.classBlockCount.entries()) {
+      if (count > 15) {
+        throw new Error(`Kelas ${classId} sudah memiliki lebih dari 15 blok terpublikasi per minggu.`);
+      }
+    }
+
     const tasks = [];
 
-    for (const item of selected) {
-      const alreadyPublished =
-        state.existingCount.get(item.id) || 0;
+    selected.forEach((item) => {
+      const existing = publishedByAssignment.get(item.id) || [];
 
-      const remaining =
-        item.hours_per_week - alreadyPublished;
+      const remaining = Number(item.hours_per_week) - existing.length;
 
       if (remaining < 0) {
         throw new Error(
-          `Jumlah jadwal terpublikasi melebihi kebutuhan untuk ${item.subject.subject_name} di ${item.class.class_name}.`
+          `Jumlah jadwal terpublikasi untuk ${item.subject.subject_name} melebihi kebutuhan penugasan.`
         );
       }
 
       for (let i = 0; i < remaining; i++) {
-        tasks.push(item);
+        tasks.push({
+          assignment: item,
+          meeting: i + 1
+        });
       }
-    }
+    });
 
-    // Periksa kapasitas maksimal setiap kelas.
-    const classTotals = new Map();
+    const classWeeklyDemand = new Map();
 
     selected.forEach((item) => {
-      classTotals.set(
-        item.class_id,
-        (classTotals.get(item.class_id) || 0) +
-        item.hours_per_week
+      const classId = item.class_id;
+
+      classWeeklyDemand.set(
+        classId,
+        (classWeeklyDemand.get(classId) || 0) +
+        Number(item.hours_per_week)
       );
     });
 
-    for (const [classId, total] of classTotals) {
-      if (total > 15) {
-        const item = selected.find(
-          (entry) => entry.class_id === classId
-        );
+    for (const [classId, demand] of classWeeklyDemand.entries()) {
+      const alreadyPublished = state.classBlockCount.get(classId) || 0;
 
+      if (alreadyPublished + demand > 15) {
         throw new Error(
-          `Kelas ${item.class.class_name} membutuhkan ${total} pertemuan, sedangkan kapasitas hanya 15 blok per minggu.`
+          `Kebutuhan kelas melebihi kapasitas 15 blok per minggu. Kelas: ${classId}.`
         );
       }
     }
 
-    // Jadwal yang akan dicari menggunakan backtracking.
-    const remainingByAssignment = new Map();
+    tasks.sort((a, b) => {
+      const demandA = Number(a.assignment.hours_per_week);
+      const demandB = Number(b.assignment.hours_per_week);
 
-    tasks.forEach((item) => {
-      remainingByAssignment.set(
-        item.id,
-        (remainingByAssignment.get(item.id) || 0) + 1
+      if (demandA !== demandB) return demandB - demandA;
+
+      return String(a.assignment.id).localeCompare(
+        String(b.assignment.id)
       );
     });
 
-    const lastSlot = new Map();
+    function canPlace(task, slot) {
+      const item = task.assignment;
 
-    function getCandidates(item) {
-      const candidates = [];
+      const teacherId = item.teacher_id;
+      const classId = item.class_id;
+      const subjectId = item.subject_id;
 
-      for (let day = 0; day < 5; day++) {
-        for (let block = 0; block < 3; block++) {
-          const slot = day * 3 + block;
-          const key = slotKey(day, block);
+      const teacherKey = `${teacherId}|${slot.key}`;
+      const classKey = `${classId}|${slot.key}`;
+      const subjectDayKey = `${classId}|${subjectId}|${slot.dayIndex}`;
+      const teacherDayKey = `${teacherId}|${slot.dayIndex}`;
 
-          if (
-            slot <= (lastSlot.get(item.id) ?? -1)
-          ) continue;
+      if (state.teacherBusy.has(teacherKey)) return false;
+      if (state.classBusy.has(classKey)) return false;
+      if (state.classSubjectDay.has(subjectDayKey)) return false;
 
-          if (
-            state.classBusy.has(`${item.class_id}|${key}`)
-          ) continue;
-
-          if (
-            state.teacherBusy.has(`${item.teacher_id}|${key}`)
-          ) continue;
-
-          if (
-            state.subjectDays.has(
-              subjectDayKey(item.class_id, item.subject_id, day)
-            )
-          ) continue;
-
-          const teacherCount =
-            state.teacherDayCount.get(
-              teacherDayKey(item.teacher_id, day)
-            ) || 0;
-
-          if (teacherCount >= 3) continue;
-
-          candidates.push({ day, block, slot });
-        }
+      if ((state.teacherDayCount.get(teacherDayKey) || 0) >= 3) {
+        return false;
       }
 
-      // Sebarkan posisi blok agar tidak monoton.
-      candidates.sort((a, b) => {
-        const countA =
-          state.classBlockCount.get(
-            `${item.class_id}|${a.block}`
-          ) || 0;
+      return true;
+    }
 
-        const countB =
-          state.classBlockCount.get(
-            `${item.class_id}|${b.block}`
-          ) || 0;
+    function place(task, slot) {
+      const item = task.assignment;
 
-        const dayA =
-          classDayCount.get(`${item.class_id}|${a.day}`) || 0;
+      const teacherKey = `${item.teacher_id}|${slot.key}`;
+      const classKey = `${item.class_id}|${slot.key}`;
+      const subjectDayKey =
+        `${item.class_id}|${item.subject_id}|${slot.dayIndex}`;
 
-        const dayB =
-          classDayCount.get(`${item.class_id}|${b.day}`) || 0;
+      const teacherDayKey = `${item.teacher_id}|${slot.dayIndex}`;
 
-        return (
-          countA * 100 + dayA * 10 + a.slot -
-          (countB * 100 + dayB * 10 + b.slot)
-        );
+      state.teacherBusy.add(teacherKey);
+      state.classBusy.add(classKey);
+      state.classSubjectDay.add(subjectDayKey);
+
+      state.teacherDayCount.set(
+        teacherDayKey,
+        (state.teacherDayCount.get(teacherDayKey) || 0) + 1
+      );
+
+      state.schedules.push({
+        assignment_id: item.id,
+        teacher_id: item.teacher_id,
+        teacher_name: item.teacher.full_name,
+        class_id: item.class_id,
+        class_name: item.class.class_name,
+        subject_id: item.subject_id,
+        subject_name: item.subject.subject_name,
+        day: slot.day,
+        dayIndex: slot.dayIndex,
+        blockIndex: slot.blockIndex,
+        start_time: slot.block.start,
+        end_time: slot.block.end,
+        published: false
       });
 
-      return candidates;
+      state.assignmentCount.set(
+        item.id,
+        (state.assignmentCount.get(item.id) || 0) + 1
+      );
+
+      return {
+        teacherKey,
+        classKey,
+        subjectDayKey,
+        teacherDayKey
+      };
     }
 
-    function search() {
-      state.nodes++;
+    function remove(task, slot, keys) {
+      state.teacherBusy.delete(keys.teacherKey);
+      state.classBusy.delete(keys.classKey);
+      state.classSubjectDay.delete(keys.subjectDayKey);
 
-      if (state.nodes > SEARCH_LIMIT) return false;
+      const count = state.teacherDayCount.get(keys.teacherDayKey) || 0;
 
-      const remainingItems = [...remainingByAssignment.entries()]
-        .filter(([, count]) => count > 0)
-        .map(([id]) => selected.find((item) => item.id === id));
-
-      if (!remainingItems.length) return true;
-
-      // Pilih penugasan dengan pilihan slot paling sedikit.
-      let chosen = null;
-      let chosenCandidates = null;
-
-      for (const item of remainingItems) {
-        const candidates = getCandidates(item);
-
-        if (
-          !chosenCandidates ||
-          candidates.length < chosenCandidates.length
-        ) {
-          chosen = item;
-          chosenCandidates = candidates;
-        }
-
-        if (!candidates.length) return false;
+      if (count <= 1) {
+        state.teacherDayCount.delete(keys.teacherDayKey);
+      } else {
+        state.teacherDayCount.set(keys.teacherDayKey, count - 1);
       }
 
-      for (const candidate of chosenCandidates) {
-        const { day, block, slot } = candidate;
-        const key = slotKey(day, block);
+      state.assignmentCount.set(
+        task.assignment.id,
+        (state.assignmentCount.get(task.assignment.id) || 1) - 1
+      );
 
-        const teacherKey = teacherDayKey(
-          chosen.teacher_id,
-          day
-        );
+      state.schedules.pop();
+    }
 
-        const subjectKey = subjectDayKey(
-          chosen.class_id,
-          chosen.subject_id,
-          day
-        );
+    function search(index) {
+      if (index >= tasks.length) return true;
 
-        const classBlockKey =
-          `${chosen.class_id}|${block}`;
+      state.usedSearch++;
 
-        const cdKey = `${chosen.class_id}|${day}`;
+      if (state.usedSearch > SEARCH_LIMIT) {
+        throw new Error("Pencarian jadwal mencapai batas komputasi. Kurangi penugasan atau periksa konflik guru.");
+      }
 
-        state.teacherBusy.add(`${chosen.teacher_id}|${key}`);
-        state.classBusy.add(`${chosen.class_id}|${key}`);
-        state.subjectDays.add(subjectKey);
+      const task = tasks[index];
 
-        state.teacherDayCount.set(
-          teacherKey,
-          (state.teacherDayCount.get(teacherKey) || 0) + 1
-        );
+      const candidates = slots
+        .filter((slot) => canPlace(task, slot))
+        .sort((a, b) => {
+          const countA =
+            state.classBlockCount.get(task.assignment.class_id) || 0;
 
-        state.classBlockCount.set(
-          classBlockKey,
-          (state.classBlockCount.get(classBlockKey) || 0) + 1
-        );
+          const countB =
+            state.classBlockCount.get(task.assignment.class_id) || 0;
 
-        classDayCount.set(
-          cdKey,
-          (classDayCount.get(cdKey) || 0) + 1
-        );
-
-        const previousLast = lastSlot.get(chosen.id);
-        lastSlot.set(chosen.id, slot);
-
-        remainingByAssignment.set(
-          chosen.id,
-          remainingByAssignment.get(chosen.id) - 1
-        );
-
-        state.result.push({
-          assignment_id: chosen.id,
-          teacher_id: chosen.teacher_id,
-          class_id: chosen.class_id,
-          subject_id: chosen.subject_id,
-          day_name: DAYS[day],
-          start_time: BLOCKS[block].start,
-          end_time: BLOCKS[block].end,
-          teacher_name: chosen.teacher.full_name,
-          class_name: chosen.class.class_name,
-          subject_name: chosen.subject.subject_name,
-          block_index: block
+          return (
+            countA * 100 + a.dayIndex * 10 + a.blockIndex -
+            (countB * 100 + b.dayIndex * 10 + b.blockIndex)
+          );
         });
 
-        if (search()) return true;
+      for (const slot of candidates) {
+        const keys = place(task, slot);
 
-        state.result.pop();
+        if (search(index + 1)) return true;
 
-        remainingByAssignment.set(
-          chosen.id,
-          remainingByAssignment.get(chosen.id) + 1
-        );
-
-        if (previousLast === undefined) {
-          lastSlot.delete(chosen.id);
-        } else {
-          lastSlot.set(chosen.id, previousLast);
-        }
-
-        state.teacherBusy.delete(`${chosen.teacher_id}|${key}`);
-        state.classBusy.delete(`${chosen.class_id}|${key}`);
-        state.subjectDays.delete(subjectKey);
-
-        const teacherCount =
-          state.teacherDayCount.get(teacherKey) - 1;
-
-        if (teacherCount) {
-          state.teacherDayCount.set(teacherKey, teacherCount);
-        } else {
-          state.teacherDayCount.delete(teacherKey);
-        }
-
-        const blockCount =
-          state.classBlockCount.get(classBlockKey) - 1;
-
-        if (blockCount) {
-          state.classBlockCount.set(classBlockKey, blockCount);
-        } else {
-          state.classBlockCount.delete(classBlockKey);
-        }
-
-        const dayCount = classDayCount.get(cdKey) - 1;
-
-        if (dayCount) {
-          classDayCount.set(cdKey, dayCount);
-        } else {
-          classDayCount.delete(cdKey);
-        }
+        remove(task, slot, keys);
       }
 
       return false;
     }
 
-    const success = search();
+    const result = search(0);
 
-    if (!success) {
+    if (!result) {
       throw new Error(
-        state.nodes > SEARCH_LIMIT
-          ? "Pencarian mencapai batas komputasi. Jadwal belum dapat ditemukan secara pasti."
-          : "Tidak ditemukan susunan jadwal yang memenuhi seluruh ketentuan."
+        "Jadwal belum dapat disusun tanpa benturan. Periksa beban guru, jumlah pertemuan, dan ketersediaan blok."
       );
     }
 
-    return {
-      generated: state.result,
-      locked: fixedSchedules,
-      searchNodes: state.nodes
-    };
-  }
-
-  function renderPreview(result) {
-    const rows = [
-      ...result.locked.map((item) => ({
-        day_name: item.day_name,
-        start_time: item.start_time,
-        end_time: item.end_time,
-        class_name: item.assignment.class.class_name,
-        subject_name: item.assignment.subject.subject_name,
-        teacher_name: item.assignment.teacher.full_name,
-        locked: true
-      })),
-      ...result.generated.map((item) => ({
-        ...item,
-        locked: false
-      }))
-    ];
-
-    const dayOrder = new Map(
-      DAYS.map((day, index) => [day, index])
-    );
-
-    rows.sort((a, b) =>
-      dayOrder.get(a.day_name) - dayOrder.get(b.day_name) ||
-      a.start_time.localeCompare(b.start_time) ||
+    return state.schedules.sort((a, b) =>
+      a.dayIndex - b.dayIndex ||
+      a.blockIndex - b.blockIndex ||
       a.class_name.localeCompare(b.class_name)
     );
-
-    if (!rows.length) {
-      scheduleBody.innerHTML =
-        `<tr><td colspan="5">Tidak ada jadwal untuk ditampilkan.</td></tr>`;
-      return;
-    }
-
-    scheduleBody.innerHTML = rows.map((item) => `
-      <tr>
-        <td>${escapeHTML(item.day_name)}${item.locked ? " (Terkunci)" : ""}</td>
-        <td>${escapeHTML(item.start_time)}–${escapeHTML(item.end_time)}</td>
-        <td>${escapeHTML(item.class_name)}</td>
-        <td>${escapeHTML(item.subject_name)}</td>
-        <td>${escapeHTML(item.teacher_name)}</td>
-      </tr>
-    `).join("");
-
-    summary(
-      `Simulasi berhasil.\n` +
-      `Jadwal baru: ${result.generated.length} pertemuan.\n` +
-      `Jadwal terpublikasi terkunci: ${result.locked.length} pertemuan.\n` +
-      `Total pencarian: ${result.searchNodes} langkah.\n` +
-      `Status: SIMULASI SAJA — belum disimpan ke Supabase.`
-    );
   }
 
-  async function generatePreview() {
-    const error = validateSelection();
-
-    if (error) {
-      message(error, "error");
-      return;
-    }
-
-    const year = yearInput.value.trim();
-    const semester = semesterInput.value;
-
+  async function generateSimulation() {
     generateButton.disabled = true;
-    loadButton.disabled = true;
-
-    previewSchedules = [];
-    scheduleBody.innerHTML =
-      `<tr><td colspan="5">Sedang menyusun simulasi...</td></tr>`;
-
-    summary("Sedang memproses jadwal...");
-    message("Memeriksa jadwal yang sudah dipublikasikan...");
 
     try {
-      publishedSchedules = await loadPublishedSchedules(
-        year,
-        semester
-      );
+      const validationError = validateSelection();
+
+      if (validationError) {
+        throw new Error(validationError);
+      }
+
+      const academicYear = yearInput.value.trim();
+      const semester = semesterInput.value;
+
+      message("Memeriksa jadwal yang sudah dipublikasikan...");
+
+      const { data, error } = await db
+        .from("schedules")
+        .select(`
+          id,
+          assignment_id,
+          day_name,
+          start_time,
+          end_time,
+          academic_year,
+          semester,
+          is_published,
+          assignment:teaching_assignments(
+            id,
+            teacher_id,
+            class_id,
+            subject_id,
+            teacher:teachers(full_name),
+            class:classes(class_name),
+            subject:subjects(subject_name)
+          )
+        `)
+        .eq("academic_year", academicYear)
+        .eq("semester", semester)
+        .eq("is_published", true);
+
+      if (error) throw error;
+
+      publishedSchedules = data || [];
+
+      message("Menyusun simulasi jadwal...");
+
+      previewSchedules = buildSimulation();
+
+      renderSchedule();
 
       const selected = getSelectedAssignments();
 
-      const result = buildSimulation(
-        selected,
-        publishedSchedules
+      const totalMeetings = selected.reduce(
+        (total, item) => total + Number(item.hours_per_week),
+        0
       );
 
-      previewSchedules = result.generated;
-      renderPreview(result);
+      const lockedCount = previewSchedules.filter(
+        (item) => item.published
+      ).length;
+
+      summary(
+        `Simulasi selesai. ${previewSchedules.length} jadwal ditampilkan, termasuk ${lockedCount} jadwal terpublikasi yang dipertahankan. Kebutuhan penugasan terpilih: ${totalMeetings} pertemuan/minggu.`
+      );
 
       message(
-        "Simulasi berhasil dibuat. Periksa hasil jadwal sebelum tahap penyimpanan.",
+        "Simulasi berhasil dibuat. Belum ada perubahan pada database.",
         "success"
       );
 
     } catch (error) {
-      console.error("Simulasi jadwal gagal:", error);
-
+      console.error(error);
       previewSchedules = [];
-
-      scheduleBody.innerHTML =
-        `<tr><td colspan="5">Simulasi gagal. Periksa pesan status.</td></tr>`;
-
-      summary("Jadwal belum berhasil disusun.");
-
-      message(
-        error.message || "Terjadi kesalahan saat menyusun jadwal.",
-        "error"
-      );
-
+      scheduleBody.innerHTML = "";
+      summary("Simulasi tidak berhasil dibuat.");
+      message(error.message, "error");
     } finally {
-      generateButton.disabled = !assignmentsChecked ||
-        Boolean(validateSelection());
-
-      loadButton.disabled = false;
+      generateButton.disabled = Boolean(validateSelection()) || !assignmentsChecked;
     }
   }
 
-  if (loadButton) {
-    loadButton.addEventListener("click", loadAssignments);
-  }
+  function renderSchedule() {
+    scheduleBody.innerHTML = "";
 
-  if (generateButton) {
-    generateButton.addEventListener("click", generatePreview);
-    generateButton.disabled = true;
-  }
-
-  if (assignmentBody) {
-    assignmentBody.addEventListener("change", (event) => {
-      const checkbox = event.target;
-
-      if (
-        !checkbox.matches(
-          'input[type="checkbox"][data-assignment-id]'
-        )
-      ) return;
-
-      const item = assignments.find(
-        (entry) => entry.id === checkbox.dataset.assignmentId
-      );
-
-      if (!item) return;
-
-      item.includeInSchedule = checkbox.checked;
-
-      // Perubahan pilihan membatalkan hasil simulasi sebelumnya.
-      previewSchedules = [];
-
+    if (!previewSchedules.length) {
       scheduleBody.innerHTML =
-        `<tr><td colspan="5">Pilihan berubah. Buat simulasi ulang.</td></tr>`;
+        '<tr><td colspan="7">Belum ada jadwal untuk ditampilkan.</td></tr>';
+      return;
+    }
 
-      summary("Jadwal belum dibuat.");
+    previewSchedules.forEach((item, index) => {
+      const row = document.createElement("tr");
 
-      updateSelectionStatus();
+      row.innerHTML = `
+        <td>${index + 1}</td>
+        <td>${escapeHTML(item.day)}</td>
+        <td>${escapeHTML(BLOCKS[item.blockIndex].label)}</td>
+        <td>${escapeHTML(item.class_name)}</td>
+        <td>${escapeHTML(item.subject_name)}</td>
+        <td>${escapeHTML(item.teacher_name)}</td>
+        <td>${item.published ? "Terpublikasi" : "Rancangan"}</td>
+      `;
+
+      scheduleBody.appendChild(row);
     });
   }
 
+  loadButton.addEventListener("click", loadAssignments);
+  generateButton.addEventListener("click", generateSimulation);
+
+  if (!db) {
+    message("Supabase belum terhubung.", "error");
+    loadButton.disabled = true;
+    generateButton.disabled = true;
+  } else {
+    generateButton.disabled = true;
+    message("Silakan muat data penugasan terlebih dahulu.");
+  }
 })();
