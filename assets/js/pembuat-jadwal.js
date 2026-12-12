@@ -3,7 +3,6 @@
   "use strict";
 
   const supabase = window.supabaseClient;
-
   const $ = (id) => document.getElementById(id);
 
   const academicYearInput = $("academicYear");
@@ -24,13 +23,6 @@
       type === "success" ? "#18794e" : "#555";
   }
 
-  function normalizeName(value) {
-    return String(value || "")
-      .toLowerCase()
-      .replace(/\s+/g, "")
-      .trim();
-  }
-
   function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, (char) => ({
       "&": "&amp;",
@@ -41,10 +33,54 @@
     })[char]);
   }
 
-  function renderAssignments(data) {
+  function getDuplicateGroups(data) {
+    const groups = new Map();
+
+    data.forEach((item) => {
+      const key = `${item.class_id}|${item.subject_id}`;
+
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(item);
+    });
+
+    return groups;
+  }
+
+  function updateSummary() {
+    const selected = assignments.filter(
+      (item) => item.includeInSchedule
+    );
+
+    const groups = getDuplicateGroups(assignments);
+
+    const unresolved = [...groups.values()].filter((group) =>
+      group.length > 1 &&
+      !group.some((item) => item.includeInSchedule)
+    ).length;
+
+    const meetings = selected.reduce(
+      (total, item) => total + Number(item.hours_per_week || 0),
+      0
+    );
+
+    showMessage(
+      `Total penugasan: ${assignments.length}. ` +
+      `Dipilih: ${selected.length}. ` +
+      `Kebutuhan: ${meetings} pertemuan/minggu. ` +
+      (unresolved
+        ? `${unresolved} kelompok penugasan ganda belum diputuskan.`
+        : "Pemeriksaan pemilihan selesai."),
+      unresolved ? "error" : "success"
+    );
+
+    // Generator belum diaktifkan pada tahap ini.
+    if (generateButton) generateButton.disabled = true;
+  }
+
+  function renderAssignments() {
     if (!tableBody) return;
 
-    if (!data.length) {
+    if (!assignments.length) {
       tableBody.innerHTML = `
         <tr>
           <td colspan="6">Belum ada data penugasan.</td>
@@ -53,24 +89,12 @@
       return;
     }
 
-    const duplicateGroups = new Map();
+    const groups = getDuplicateGroups(assignments);
 
-    data.forEach((item) => {
-      const key = [
-        item.class_id,
-        item.subject_id
-      ].join("|");
-
-      if (!duplicateGroups.has(key)) {
-        duplicateGroups.set(key, []);
-      }
-
-      duplicateGroups.get(key).push(item);
-    });
-
-    tableBody.innerHTML = data.map((item, index) => {
+    tableBody.innerHTML = assignments.map((item, index) => {
       const key = `${item.class_id}|${item.subject_id}`;
-      const group = duplicateGroups.get(key);
+      const group = groups.get(key);
+      const duplicate = group.length > 1;
 
       let status = "Siap diperiksa";
 
@@ -85,9 +109,16 @@
         item.hours_per_week <= 0
       ) {
         status = "Jumlah pertemuan tidak valid";
-      } else if (group.length > 1) {
-        status = "Periksa kemungkinan penugasan ganda";
+      } else if (duplicate) {
+        status = "Periksa penugasan ganda";
       }
+
+      const invalid =
+        !item.teacher?.full_name ||
+        !item.class?.class_name ||
+        !item.subject?.subject_name ||
+        !Number.isInteger(item.hours_per_week) ||
+        item.hours_per_week <= 0;
 
       return `
         <tr>
@@ -96,10 +127,23 @@
           <td>${escapeHTML(item.class?.class_name || "-")}</td>
           <td>${escapeHTML(item.subject?.subject_name || "-")}</td>
           <td>${escapeHTML(item.hours_per_week)}</td>
-          <td>${escapeHTML(status)}</td>
+          <td>
+            <div>${escapeHTML(status)}</div>
+            <label style="display:block;margin-top:6px;">
+              <input
+                type="checkbox"
+                data-assignment-id="${escapeHTML(item.id)}"
+                ${item.includeInSchedule ? "checked" : ""}
+                ${invalid ? "disabled" : ""}
+              >
+              Gunakan penugasan ini
+            </label>
+          </td>
         </tr>
       `;
     }).join("");
+
+    updateSummary();
   }
 
   async function loadAssignments() {
@@ -152,56 +196,52 @@
 
       if (error) throw error;
 
-      assignments = data || [];
+      assignments = (data || []).map((item) => ({
+        ...item,
+        includeInSchedule: false
+      }));
 
-      // Periksa kelas dengan nama yang berpotensi sama.
-      const classNames = new Map();
+      const groups = getDuplicateGroups(assignments);
 
-      assignments.forEach((item) => {
-        const name = normalizeName(item.class?.class_name);
+      // Penugasan yang tidak terindikasi ganda dipilih otomatis.
+      groups.forEach((group) => {
+        if (group.length === 1) {
+          const item = group[0];
 
-        if (!name) return;
+          const valid =
+            item.teacher?.full_name &&
+            item.class?.class_name &&
+            item.subject?.subject_name &&
+            Number.isInteger(item.hours_per_week) &&
+            item.hours_per_week > 0;
 
-        if (!classNames.has(name)) {
-          classNames.set(name, new Set());
+          item.includeInSchedule = Boolean(valid);
         }
-
-        classNames.get(name).add(item.class_id);
       });
 
-      const duplicateClasses = [...classNames.values()]
-        .filter((ids) => ids.size > 1).length;
+      renderAssignments();
 
-      renderAssignments(assignments);
+      const duplicateCount = [...groups.values()]
+        .filter((group) => group.length > 1).length;
 
-      const totalMeetings = assignments.reduce(
-        (total, item) => total + (Number(item.hours_per_week) || 0),
-        0
-      );
-
-      let message =
-        `Data ditemukan: ${assignments.length} penugasan. ` +
-        `Total kebutuhan: ${totalMeetings} pertemuan per minggu.`;
-
-      if (duplicateClasses > 0) {
-        message +=
-          ` Peringatan: ditemukan ${duplicateClasses} kelompok nama kelas yang berpotensi ganda.`;
+      if (duplicateCount > 0) {
+        showMessage(
+          `Data berhasil dibaca. Ada ${duplicateCount} kelompok ` +
+          "penugasan ganda. Pilih penugasan yang benar secara manual.",
+          "error"
+        );
+      } else {
+        showMessage(
+          `Data berhasil dibaca: ${assignments.length} penugasan.`,
+          "success"
+        );
       }
-
-      if (assignments.length > 0) {
-        message +=
-          " Data berhasil dibaca. Generator jadwal belum diaktifkan.";
-      }
-
-      showMessage(
-        message,
-        duplicateClasses > 0 ? "error" : "success"
-      );
 
     } catch (error) {
       console.error("Gagal membaca penugasan:", error);
 
       assignments = [];
+
       tableBody.innerHTML = `
         <tr>
           <td colspan="6">Gagal membaca data penugasan.</td>
@@ -217,6 +257,28 @@
       loadButton.disabled = false;
       generateButton.disabled = true;
     }
+  }
+
+  if (tableBody) {
+    tableBody.addEventListener("change", (event) => {
+      const checkbox = event.target;
+
+      if (
+        !checkbox.matches(
+          'input[type="checkbox"][data-assignment-id]'
+        )
+      ) return;
+
+      const item = assignments.find(
+        (assignment) =>
+          assignment.id === checkbox.dataset.assignmentId
+      );
+
+      if (!item) return;
+
+      item.includeInSchedule = checkbox.checked;
+      updateSummary();
+    });
   }
 
   if (loadButton) {
