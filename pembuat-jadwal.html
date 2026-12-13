@@ -164,6 +164,113 @@
       text-decoration: none;
     }
 
+    /* MATRIKS JADWAL PEMBELAJARAN */
+
+    .schedule-matrix-container {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      margin-top: 20px;
+    }
+
+    .schedule-matrix-card {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .schedule-matrix-title {
+      background: #901518;
+      color: white;
+      padding: 15px;
+      margin: 0;
+      font-size: 17px;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .special-event {
+      margin: 14px;
+      padding: 11px;
+      background: #fff8e5;
+      border-left: 4px solid #f5d66e;
+      border-radius: 5px;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .special-event small {
+      display: block;
+      margin-top: 4px;
+      font-weight: normal;
+    }
+
+    .matrix-wrapper {
+      overflow-x: auto;
+      padding: 0 12px 12px;
+    }
+
+    .schedule-matrix {
+      width: 100%;
+      min-width: 750px;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .schedule-matrix th,
+    .schedule-matrix td {
+      border: 1px solid #ddd;
+      padding: 12px 9px;
+      text-align: center;
+      vertical-align: middle;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .schedule-matrix th {
+      background: #901518;
+      color: white;
+    }
+
+    .schedule-matrix th:first-child,
+    .schedule-matrix td:first-child {
+      width: 115px;
+    }
+
+    .matrix-subject {
+      display: block;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .matrix-teacher {
+      display: block;
+      margin-top: 5px;
+      font-size: 11px;
+      color: #666;
+      font-weight: normal;
+    }
+
+    .matrix-break td {
+      background: #f5f5f5;
+      color: #555;
+      font-weight: bold;
+      padding: 8px;
+    }
+
+    .matrix-pramuka {
+      background: #fff8e5;
+      color: #901518;
+      font-weight: bold;
+    }
+
+    .matrix-literacy td {
+      background: #f5d66e;
+      color: #333;
+      font-weight: bold;
+    }
+
     @media (max-width: 600px) {
       .admin-header h1 {
         font-size: 20px;
@@ -175,6 +282,20 @@
 
       .button-row .admin-button {
         width: 100%;
+      }
+
+      .schedule-matrix-title {
+        font-size: 15px;
+      }
+
+      .schedule-matrix th,
+      .schedule-matrix td {
+        padding: 9px 6px;
+        font-size: 12px;
+      }
+
+      .matrix-teacher {
+        font-size: 10px;
       }
     }
   </style>
@@ -240,12 +361,14 @@
         <strong>Ketentuan waktu pembelajaran</strong>
         <ul>
           <li>Senin sampai Jumat.</li>
+          <li>Upacara Bendera: Senin, 06.00–07.30.</li>
           <li>Blok 1: 07.30–09.00.</li>
-          <li>Istirahat: 09.00–09.15.</li>
+          <li>Istirahat I: 09.00–09.15.</li>
           <li>Blok 2: 09.15–10.45.</li>
-          <li>Istirahat: 10.45–11.00.</li>
+          <li>Istirahat II: 10.45–11.00.</li>
           <li>Blok 3: 11.00–12.30.</li>
           <li>Literasi: 12.30–13.30.</li>
+          <li>Pramuka: Jumat, 11.00–12.30 untuk kelas X dan XI.</li>
           <li>Setiap blok pembelajaran berdurasi 90 menit.</li>
         </ul>
       </div>
@@ -304,28 +427,11 @@
         Jadwal belum dibuat.
       </p>
 
-      <div class="table-wrapper">
-        <table class="schedule-table">
-          <thead>
-  <tr>
-    <th>No.</th>
-    <th>Hari</th>
-    <th>Waktu</th>
-    <th>Kelas</th>
-    <th>Mata Pelajaran</th>
-    <th>Guru</th>
-    <th>Status</th>
-  </tr>
-</thead>
-
-          <tbody id="scheduleTableBody">
-            <tr>
-              <td colspan="7">
-                Belum ada hasil penjadwalan.
-              </td>
-            </tr>
-          </tbody>
-        </table>
+      <div
+        id="scheduleMatrixContainer"
+        class="schedule-matrix-container"
+      >
+        <p>Belum ada hasil penjadwalan.</p>
       </div>
     </section>
 
