@@ -10,7 +10,7 @@
   const loadButton = $("loadAssignmentsButton");
   const generateButton = $("generateButton");
   const assignmentBody = $("assignmentTableBody");
-  const scheduleBody = $("scheduleTableBody");
+  const matrixContainer = $("scheduleMatrixContainer");
   const statusBox = $("statusMessage");
   const summaryBox = $("scheduleSummary");
 
@@ -236,7 +236,9 @@
           item.includeInSchedule = checkbox.checked;
 
           previewSchedules = [];
-          scheduleBody.innerHTML = "";
+          matrixContainer.innerHTML =
+            "<p>Simulasi perlu dibuat ulang setelah perubahan pilihan.</p>";
+
           summary("Simulasi perlu dibuat ulang setelah perubahan pilihan.");
 
           updateSelectionStatus();
@@ -267,7 +269,7 @@
     assignmentsChecked = false;
 
     assignmentBody.innerHTML = "";
-    scheduleBody.innerHTML = "";
+    matrixContainer.innerHTML = "";
 
     summary("Memuat data penugasan...");
     message("Mengambil data dari Supabase...");
@@ -808,7 +810,9 @@
     generateButton.disabled = true;
     previewSchedules = [];
 
-    scheduleBody.innerHTML = "";
+    matrixContainer.innerHTML =
+      "<p>Sedang memproses simulasi...</p>";
+
     summary("Sedang memproses simulasi...");
 
     try {
@@ -901,8 +905,8 @@
       console.error(error);
 
       previewSchedules = [];
-      scheduleBody.innerHTML =
-        '<tr><td colspan="7">Simulasi tidak berhasil dibuat.</td></tr>';
+      matrixContainer.innerHTML =
+        "<p>Simulasi tidak berhasil dibuat.</p>";
 
       summary("Simulasi tidak berhasil dibuat.");
       message(
@@ -916,29 +920,180 @@
     }
   }
 
+  // Menampilkan enam matriks jadwal berdasarkan kelas.
   function renderSchedule() {
-    scheduleBody.innerHTML = "";
+    matrixContainer.innerHTML = "";
 
     if (!previewSchedules.length) {
-      scheduleBody.innerHTML =
-        '<tr><td colspan="7">Belum ada jadwal untuk ditampilkan.</td></tr>';
+      matrixContainer.innerHTML =
+        "<p>Belum ada jadwal untuk ditampilkan.</p>";
       return;
     }
 
-    previewSchedules.forEach((item, index) => {
-      const row = document.createElement("tr");
+    const classOrder = [
+      "X PH",
+      "X ULP",
+      "XI PH",
+      "XI ULP",
+      "XII PH",
+      "XII ULP"
+    ];
 
-      row.innerHTML = `
-        <td>${index + 1}</td>
-        <td>${escapeHTML(item.day)}</td>
-        <td>${escapeHTML(BLOCKS[item.blockIndex].label)}</td>
-        <td>${escapeHTML(item.class_name)}</td>
-        <td>${escapeHTML(item.subject_name)}</td>
-        <td>${escapeHTML(item.teacher_name)}</td>
-        <td>${item.published ? "Terpublikasi" : "Rancangan"}</td>
+    const classTitles = {
+      "X PH": "JADWAL PEMBELAJARAN KELAS X PERHOTELAN",
+      "X ULP": "JADWAL PEMBELAJARAN KELAS X USAHA LAYANAN PARIWISATA",
+      "XI PH": "JADWAL PEMBELAJARAN KELAS XI PERHOTELAN",
+      "XI ULP": "JADWAL PEMBELAJARAN KELAS XI USAHA LAYANAN PARIWISATA",
+      "XII PH": "JADWAL PEMBELAJARAN KELAS XII PERHOTELAN",
+      "XII ULP": "JADWAL PEMBELAJARAN KELAS XII USAHA LAYANAN PARIWISATA"
+    };
+
+    const classes = [
+      ...new Set(previewSchedules.map(item => item.class_name))
+    ].sort((a, b) => {
+      const indexA = classOrder.indexOf(a);
+      const indexB = classOrder.indexOf(b);
+
+      if (indexA === -1 && indexB === -1) {
+        return a.localeCompare(b);
+      }
+
+      if (indexA === -1) return 1;
+      if (indexB === -1) return -1;
+
+      return indexA - indexB;
+    });
+
+    const breaks = [
+      { label: "ISTIRAHAT I", time: "09.00–09.15" },
+      { label: "ISTIRAHAT II", time: "10.45–11.00" }
+    ];
+
+    classes.forEach(className => {
+      const classSchedules = previewSchedules.filter(
+        item => item.class_name === className
+      );
+
+      const level = getClassLevel(className);
+
+      const title = classTitles[className] ||
+        `JADWAL PEMBELAJARAN KELAS ${className}`;
+
+      let html = `
+        <div class="schedule-matrix-card">
+
+          <h3 class="schedule-matrix-title">
+            ${escapeHTML(title)}
+          </h3>
+
+          <div class="special-event">
+            UPACARA BENDERA
+            <small>Senin · 06.00–07.30</small>
+          </div>
+
+          <div class="matrix-wrapper">
+            <table class="schedule-matrix">
+
+              <thead>
+                <tr>
+                  <th>WAKTU</th>
+                  ${DAYS.map(day =>
+                    `<th>${escapeHTML(day.toUpperCase())}</th>`
+                  ).join("")}
+                </tr>
+              </thead>
+
+              <tbody>
       `;
 
-      scheduleBody.appendChild(row);
+      BLOCKS.forEach((block, blockIndex) => {
+        html += `
+          <tr>
+            <td>
+              <strong>${escapeHTML(block.label)}</strong>
+            </td>
+        `;
+
+        DAYS.forEach((day, dayIndex) => {
+          const schedule = classSchedules.find(
+            item =>
+              item.dayIndex === dayIndex &&
+              item.blockIndex === blockIndex
+          );
+
+          // Jumat blok ketiga khusus Pramuka kelas X dan XI.
+          if (
+            day === "Jumat" &&
+            blockIndex === 2 &&
+            (level === "X" || level === "XI")
+          ) {
+            html += `
+              <td class="matrix-pramuka">
+                PRAMUKA
+              </td>
+            `;
+            return;
+          }
+
+          // Sel kosong tetap kosong tanpa tanda pengganti.
+          if (!schedule) {
+            html += "<td></td>";
+            return;
+          }
+
+          const statusLabel = schedule.published
+            ? "Terpublikasi"
+            : "Rancangan";
+
+          html += `
+            <td>
+              <span class="matrix-subject">
+                ${escapeHTML(schedule.subject_name)}
+              </span>
+
+              <span class="matrix-teacher">
+                ${escapeHTML(schedule.teacher_name)}
+              </span>
+
+              <span class="matrix-teacher">
+                ${statusLabel}
+              </span>
+            </td>
+          `;
+        });
+
+        html += "</tr>";
+
+        // Baris istirahat setelah blok pertama dan kedua.
+        if (blockIndex === 0 || blockIndex === 1) {
+          const breakInfo = breaks[blockIndex];
+
+          html += `
+            <tr class="matrix-break">
+              <td>${breakInfo.time}</td>
+              <td colspan="5">${breakInfo.label}</td>
+            </tr>
+          `;
+        }
+      });
+
+      // Literasi ditampilkan setelah seluruh blok pembelajaran.
+      html += `
+        <tr class="matrix-literacy">
+          <td>12.30–13.30</td>
+          <td colspan="5">LITERASI</td>
+        </tr>
+      `;
+
+      html += `
+              </tbody>
+
+            </table>
+          </div>
+        </div>
+      `;
+
+      matrixContainer.insertAdjacentHTML("beforeend", html);
     });
   }
 
