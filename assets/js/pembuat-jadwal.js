@@ -23,7 +23,6 @@
   ];
 
   const MAX_TEACHER_BLOCKS_PER_DAY = 2;
-  const MAX_CLASS_BLOCKS_PER_WEEK = 15;
   const SEARCH_LIMIT = 500000;
 
   let assignments = [];
@@ -57,6 +56,29 @@
       .toLowerCase()
       .replace(/\s+/g, "")
       .trim();
+  }
+
+  // Identifikasi tingkat kelas berdasarkan nama kelas.
+  function getClassLevel(className) {
+    const name = String(className || "")
+      .trim()
+      .toUpperCase();
+
+    if (/^XII(?:\s|$)/.test(name)) return "XII";
+    if (/^XI(?:\s|$)/.test(name)) return "XI";
+    if (/^X(?:\s|$)/.test(name)) return "X";
+
+    return null;
+  }
+
+  // Kapasitas maksimal blok pembelajaran setiap kelas.
+  function getClassBlockLimit(className) {
+    const level = getClassLevel(className);
+
+    if (level === "X" || level === "XI") return 14;
+    if (level === "XII") return 15;
+
+    return null;
   }
 
   function relation(value) {
@@ -110,6 +132,10 @@
         !item.subject?.subject_name
       ) {
         return "Ada penugasan dengan data relasi tidak lengkap.";
+      }
+
+      if (!getClassBlockLimit(item.class.class_name)) {
+        return `Tingkat kelas tidak dikenali: ${item.class.class_name}.`;
       }
 
       const jp = Number(item.hours_per_week);
@@ -301,8 +327,6 @@
 
   function buildSimulation() {
     const selected = getSelectedAssignments();
-    const selectedIds = new Set(selected.map((item) => item.id));
-
     const slots = [];
 
     DAYS.forEach((day, dayIndex) => {
@@ -344,6 +368,7 @@
       }
     }
 
+    // Masukkan jadwal terpublikasi sebagai jadwal terkunci.
     function addLockedSchedule(schedule) {
       const assignment = relation(schedule.assignment);
 
@@ -377,6 +402,27 @@
         );
       }
 
+      const className = assignment.class?.class_name;
+      const classLevel = getClassLevel(className);
+      const classLimit = getClassBlockLimit(className);
+
+      if (!classLimit) {
+        throw new Error(
+          `Tingkat kelas pada jadwal terpublikasi tidak dikenali: ${className || "Tidak diketahui"}.`
+        );
+      }
+
+      // Jumat blok 3 khusus Pramuka untuk kelas X dan XI.
+      if (
+        schedule.day_name === "Jumat" &&
+        blockIndex === 2 &&
+        (classLevel === "X" || classLevel === "XI")
+      ) {
+        throw new Error(
+          `Jadwal terpublikasi melanggar ketentuan Pramuka: kelas ${className} menggunakan Jumat pukul 11.00–12.30. Jadwal tidak diubah.`
+        );
+      }
+
       const teacherId = assignment.teacher_id;
       const classId = assignment.class_id;
       const subjectId = assignment.subject_id;
@@ -386,7 +432,6 @@
       const classKey = `${classId}|${slotKey}`;
       const subjectDayKey = `${classId}|${subjectId}|${dayIndex}`;
       const teacherDayKey = `${teacherId}|${dayIndex}`;
-      const classDayKey = `${classId}|${dayIndex}`;
 
       if (
         state.teacherBusy.has(teacherKey) ||
@@ -394,7 +439,7 @@
         state.classSubjectDay.has(subjectDayKey)
       ) {
         throw new Error(
-          `Benturan ditemukan pada jadwal terpublikasi: ${assignment.class?.class_name || classId}, ${schedule.day_name}.`
+          `Benturan ditemukan pada jadwal terpublikasi: ${className || classId}, ${schedule.day_name}.`
         );
       }
 
@@ -425,7 +470,7 @@
         teacher_id: teacherId,
         teacher_name: assignment.teacher?.full_name || "-",
         class_id: classId,
-        class_name: assignment.class?.class_name || "-",
+        class_name: className || "-",
         subject_id: subjectId,
         subject_name: assignment.subject?.subject_name || "-",
         day: schedule.day_name,
@@ -445,10 +490,18 @@
 
     publishedSchedules.forEach(addLockedSchedule);
 
+    // Validasi kapasitas jadwal yang sudah terpublikasi.
     for (const [classId, count] of state.classBlockCount.entries()) {
-      if (count > MAX_CLASS_BLOCKS_PER_WEEK) {
+      const existingSchedule = state.schedules.find(
+        (item) => item.class_id === classId
+      );
+
+      const className = existingSchedule?.class_name || classId;
+      const limit = getClassBlockLimit(className);
+
+      if (!limit || count > limit) {
         throw new Error(
-          `Kelas ${classId} sudah memiliki ${count} blok terpublikasi. Kapasitas maksimal 15 blok per minggu.`
+          `Kelas ${className} sudah memiliki ${count} blok terpublikasi. Kapasitas maksimal ${limit || "tidak diketahui"} blok per minggu.`
         );
       }
     }
@@ -476,8 +529,7 @@
       }
     });
 
-    // Periksa kapasitas kelas berdasarkan seluruh jadwal terkunci
-    // ditambah seluruh blok yang masih harus dibuat.
+    // Validasi kebutuhan total setiap kelas.
     const projectedClassDemand = new Map(state.classBlockCount);
 
     tasks.forEach((task) => {
@@ -486,19 +538,50 @@
     });
 
     for (const [classId, count] of projectedClassDemand.entries()) {
-      if (count > MAX_CLASS_BLOCKS_PER_WEEK) {
-        const className =
-          selected.find((item) => item.class_id === classId)?.class?.class_name
-          || classId;
+      const selectedAssignment = selected.find(
+        (item) => item.class_id === classId
+      );
 
+      const existingSchedule = state.schedules.find(
+        (item) => item.class_id === classId
+      );
+
+      const className =
+        selectedAssignment?.class?.class_name ||
+        existingSchedule?.class_name ||
+        classId;
+
+      const limit = getClassBlockLimit(className);
+
+      if (!limit || count > limit) {
         throw new Error(
-          `Kebutuhan kelas ${className} mencapai ${count} blok per minggu. Kapasitas maksimal hanya 15 blok.`
+          `Kebutuhan kelas ${className} mencapai ${count} blok per minggu. Kapasitas maksimal ${limit || "tidak diketahui"} blok.`
         );
       }
     }
 
     function canPlace(task, slot) {
       const item = task.assignment;
+
+      const classLevel = getClassLevel(item.class.class_name);
+      const classLimit = getClassBlockLimit(item.class.class_name);
+
+      // Jumat blok 3 digunakan untuk Pramuka kelas X dan XI.
+      if (
+        slot.day === "Jumat" &&
+        slot.blockIndex === 2 &&
+        (classLevel === "X" || classLevel === "XI")
+      ) {
+        return false;
+      }
+
+      // Cegah kapasitas kelas terlampaui.
+      if (
+        !classLimit ||
+        (state.classBlockCount.get(item.class_id) || 0) >= classLimit
+      ) {
+        return false;
+      }
 
       const teacherKey = `${item.teacher_id}|${slot.key}`;
       const classKey = `${item.class_id}|${slot.key}`;
@@ -596,9 +679,6 @@
       const teacherDayKey =
         `${item.teacher_id}|${slot.dayIndex}`;
 
-      const classDayKey =
-        `${item.class_id}|${slot.dayIndex}`;
-
       const teacherCount =
         state.teacherDayCount.get(teacherDayKey) || 0;
 
@@ -616,13 +696,14 @@
 
       // Utamakan dua blok guru yang berdekatan.
       if (teacherCount === 1) {
-        const adjacent = teacherSlots.has(slot.blockIndex - 1) ||
+        const adjacent =
+          teacherSlots.has(slot.blockIndex - 1) ||
           teacherSlots.has(slot.blockIndex + 1);
 
         score += adjacent ? -30 : 25;
       }
 
-      // Sebarkan beban guru ke hari yang masih lebih kosong.
+      // Sebarkan beban guru ke hari yang lebih kosong.
       score += teacherCount * 12;
 
       // Seimbangkan jumlah blok pembelajaran kelas setiap hari.
@@ -639,7 +720,7 @@
         score += nearestDistance * 5;
       }
 
-      // Preferensi deterministik agar hasil mudah diperiksa.
+      // Preferensi deterministik.
       score += slot.dayIndex * 0.1;
       score += slot.blockIndex * 0.01;
 
@@ -801,7 +882,10 @@
 
       const classSummaryText = Array.from(classSummary.entries())
         .sort((a, b) => a[0].localeCompare(b[0]))
-        .map(([name, count]) => `${name}: ${count} blok`)
+        .map(([name, count]) => {
+          const limit = getClassBlockLimit(name);
+          return `${name}: ${count}/${limit} blok`;
+        })
         .join("; ");
 
       summary(
@@ -821,7 +905,10 @@
         '<tr><td colspan="7">Simulasi tidak berhasil dibuat.</td></tr>';
 
       summary("Simulasi tidak berhasil dibuat.");
-      message(error.message || "Terjadi kesalahan saat membuat simulasi.", "error");
+      message(
+        error.message || "Terjadi kesalahan saat membuat simulasi.",
+        "error"
+      );
 
     } finally {
       generateButton.disabled =
