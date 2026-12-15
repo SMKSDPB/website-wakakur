@@ -50,7 +50,9 @@
 
   function summary(text) {
     summaryBox.textContent = text;
-      // RESET PILIHAN KELAS EKSPOR
+  }
+
+  // RESET PILIHAN KELAS EKSPOR
   function resetExportSelection() {
     selectedExportClasses.clear();
 
@@ -187,7 +189,6 @@
     selectedExportClasses.clear();
 
     updateExportSelectionButtons();
-  }
   }
 
   function escapeHTML(value) {
