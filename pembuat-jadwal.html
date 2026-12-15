@@ -442,6 +442,42 @@
       >
         <p>Belum ada hasil penjadwalan.</p>
       </div>
+            <div class="info-box">
+        <strong>Unduh Hasil Jadwal</strong>
+        <p>
+          Unduh hasil simulasi untuk keperluan administrasi internal kurikulum.
+          File tidak akan dipublikasikan ke website.
+        </p>
+
+        <div class="button-row">
+          <button
+            type="button"
+            class="admin-button"
+            id="downloadWordButton"
+            disabled
+          >
+            Unduh Word (.docx)
+          </button>
+
+          <button
+            type="button"
+            class="admin-button"
+            id="downloadPdfButton"
+            disabled
+          >
+            Unduh PDF (.pdf)
+          </button>
+
+          <button
+            type="button"
+            class="admin-button"
+            id="downloadExcelButton"
+            disabled
+          >
+            Unduh Excel (.xlsx)
+          </button>
+        </div>
+      </div>
     </section>
 
     <a class="back-link" href="administrasi-kurikulum.html">
@@ -514,6 +550,16 @@
       });
     })();
   </script>
+
+  <!-- Library ekspor Word -->
+  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+
+  <!-- Library ekspor PDF -->
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
+
+  <!-- Library ekspor Excel -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
   <script src="assets/js/pembuat-jadwal.js"></script>
 
