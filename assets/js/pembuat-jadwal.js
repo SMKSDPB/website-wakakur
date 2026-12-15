@@ -13,6 +13,7 @@
   const matrixContainer = $("scheduleMatrixContainer");
   const statusBox = $("statusMessage");
   const summaryBox = $("scheduleSummary");
+  const selectAllButton = $("selectAllAssignmentsButton");
 
   const DAYS = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"];
 
@@ -58,7 +59,6 @@
       .trim();
   }
 
-  // Identifikasi tingkat kelas berdasarkan nama kelas.
   function getClassLevel(className) {
     const name = String(className || "")
       .trim()
@@ -71,7 +71,6 @@
     return null;
   }
 
-  // Kapasitas maksimal blok pembelajaran setiap kelas.
   function getClassBlockLimit(className) {
     const level = getClassLevel(className);
 
@@ -246,6 +245,44 @@
       });
   }
 
+  // PILIH SEMUA PENUGASAN
+  function selectAllAssignments() {
+    if (!assignmentsChecked) {
+      message("Periksa data penugasan terlebih dahulu.", "error");
+      return;
+    }
+
+    const groups = duplicateGroups(assignments);
+
+    groups.forEach((group) => {
+      if (group.length === 1) {
+        group[0].includeInSchedule = true;
+        return;
+      }
+
+      const selectedCount = group.filter(
+        (item) => item.includeInSchedule
+      ).length;
+
+      // Pertahankan pilihan manual yang sudah valid.
+      // Jangan menentukan guru secara otomatis pada penugasan ganda.
+      if (selectedCount === 1) return;
+
+      group.forEach((item) => {
+        item.includeInSchedule = false;
+      });
+    });
+
+    previewSchedules = [];
+    matrixContainer.innerHTML =
+      "<p>Simulasi perlu dibuat ulang setelah perubahan pilihan.</p>";
+
+    summary("Pilihan penugasan diperbarui.");
+
+    renderAssignments();
+    updateSelectionStatus();
+  }
+
   async function loadAssignments() {
     if (!db) {
       message("Koneksi Supabase tidak ditemukan.", "error");
@@ -370,7 +407,6 @@
       }
     }
 
-    // Masukkan jadwal terpublikasi sebagai jadwal terkunci.
     function addLockedSchedule(schedule) {
       const assignment = relation(schedule.assignment);
 
@@ -414,7 +450,6 @@
         );
       }
 
-      // Jumat blok 3 khusus Pramuka untuk kelas X dan XI.
       if (
         schedule.day_name === "Jumat" &&
         blockIndex === 2 &&
@@ -492,7 +527,6 @@
 
     publishedSchedules.forEach(addLockedSchedule);
 
-    // Validasi kapasitas jadwal yang sudah terpublikasi.
     for (const [classId, count] of state.classBlockCount.entries()) {
       const existingSchedule = state.schedules.find(
         (item) => item.class_id === classId
@@ -531,7 +565,6 @@
       }
     });
 
-    // Validasi kebutuhan total setiap kelas.
     const projectedClassDemand = new Map(state.classBlockCount);
 
     tasks.forEach((task) => {
@@ -568,7 +601,6 @@
       const classLevel = getClassLevel(item.class.class_name);
       const classLimit = getClassBlockLimit(item.class.class_name);
 
-      // Jumat blok 3 digunakan untuk Pramuka kelas X dan XI.
       if (
         slot.day === "Jumat" &&
         slot.blockIndex === 2 &&
@@ -577,7 +609,6 @@
         return false;
       }
 
-      // Cegah kapasitas kelas terlampaui.
       if (
         !classLimit ||
         (state.classBlockCount.get(item.class_id) || 0) >= classLimit
@@ -674,7 +705,6 @@
       state.schedules.pop();
     }
 
-    // Nilai lebih rendah berarti pilihan waktu lebih disukai.
     function placementScore(task, slot) {
       const item = task.assignment;
 
@@ -696,7 +726,6 @@
 
       let score = 0;
 
-      // Utamakan dua blok guru yang berdekatan.
       if (teacherCount === 1) {
         const adjacent =
           teacherSlots.has(slot.blockIndex - 1) ||
@@ -705,13 +734,9 @@
         score += adjacent ? -30 : 25;
       }
 
-      // Sebarkan beban guru ke hari yang lebih kosong.
       score += teacherCount * 12;
-
-      // Seimbangkan jumlah blok pembelajaran kelas setiap hari.
       score += classCount * 8;
 
-      // Kurangi jeda panjang pada jadwal guru.
       if (teacherSlots.size) {
         const nearestDistance = Math.min(
           ...Array.from(teacherSlots).map(
@@ -722,7 +747,6 @@
         score += nearestDistance * 5;
       }
 
-      // Preferensi deterministik.
       score += slot.dayIndex * 0.1;
       score += slot.blockIndex * 0.01;
 
@@ -740,7 +764,6 @@
         );
       }
 
-      // Pilih tugas yang memiliki pilihan slot paling sedikit (MRV).
       let selectedIndex = -1;
       let selectedCandidates = null;
 
@@ -920,7 +943,6 @@
     }
   }
 
-  // Menampilkan enam matriks jadwal berdasarkan kelas.
   function renderSchedule() {
     matrixContainer.innerHTML = "";
 
@@ -1021,7 +1043,6 @@
               item.blockIndex === blockIndex
           );
 
-          // Jumat blok ketiga khusus Pramuka kelas X dan XI.
           if (
             day === "Jumat" &&
             blockIndex === 2 &&
@@ -1035,7 +1056,6 @@
             return;
           }
 
-          // Sel kosong tetap kosong tanpa tanda pengganti.
           if (!schedule) {
             html += "<td></td>";
             return;
@@ -1064,7 +1084,6 @@
 
         html += "</tr>";
 
-        // Baris istirahat setelah blok pertama dan kedua.
         if (blockIndex === 0 || blockIndex === 1) {
           const breakInfo = breaks[blockIndex];
 
@@ -1077,7 +1096,6 @@
         }
       });
 
-      // Literasi ditampilkan setelah seluruh blok pembelajaran.
       html += `
         <tr class="matrix-literacy">
           <td>12.30–13.30</td>
@@ -1099,6 +1117,7 @@
 
   loadButton.addEventListener("click", loadAssignments);
   generateButton.addEventListener("click", generateSimulation);
+  selectAllButton.addEventListener("click", selectAllAssignments);
 
   if (!db) {
     message("Supabase belum terhubung.", "error");
