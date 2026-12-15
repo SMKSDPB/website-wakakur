@@ -429,56 +429,98 @@
       </div>
     </section>
 
-    <section class="panel">
-      <h2>Pratinjau Jadwal Otomatis</h2>
+    
+<section class="panel">
+  <h2>Pratinjau Jadwal Otomatis</h2>
 
-      <p id="scheduleSummary">
-        Jadwal belum dibuat.
-      </p>
+  <p id="scheduleSummary">
+    Jadwal belum dibuat.
+  </p>
 
-      <div
-        id="scheduleMatrixContainer"
-        class="schedule-matrix-container"
+  <div
+    id="scheduleMatrixContainer"
+    class="schedule-matrix-container"
+  >
+    <p>Belum ada hasil penjadwalan.</p>
+  </div>
+
+  <!-- Pilihan Kelas untuk Unduhan -->
+  <div class="info-box">
+    <strong>Pilih Kelas untuk Diunduh</strong>
+
+    <p>
+      Centang satu atau beberapa kelas yang ingin dimasukkan
+      ke dalam dokumen hasil penjadwalan.
+    </p>
+
+    <div
+      id="exportClassSelection"
+      class="export-class-selection"
+    >
+      <p>Belum ada jadwal yang dapat dipilih.</p>
+    </div>
+
+    <div class="button-row">
+      <button
+        type="button"
+        class="admin-button"
+        id="selectAllExportClassesButton"
+        disabled
       >
-        <p>Belum ada hasil penjadwalan.</p>
-      </div>
-            <div class="info-box">
-        <strong>Unduh Hasil Jadwal</strong>
-        <p>
-          Unduh hasil simulasi untuk keperluan administrasi internal kurikulum.
-          File tidak akan dipublikasikan ke website.
-        </p>
+        Pilih Semua
+      </button>
 
-        <div class="button-row">
-          <button
-            type="button"
-            class="admin-button"
-            id="downloadWordButton"
-            disabled
-          >
-            Unduh Word (.docx)
-          </button>
+      <button
+        type="button"
+        class="admin-button"
+        id="clearExportClassesButton"
+        disabled
+      >
+        Batalkan Pilihan
+      </button>
+    </div>
+  </div>
 
-          <button
-            type="button"
-            class="admin-button"
-            id="downloadPdfButton"
-            disabled
-          >
-            Unduh PDF (.pdf)
-          </button>
+  <!-- Unduhan Hasil Jadwal -->
+  <div class="info-box">
+    <strong>Unduh Hasil Jadwal</strong>
 
-          <button
-            type="button"
-            class="admin-button"
-            id="downloadExcelButton"
-            disabled
-          >
-            Unduh Excel (.xlsx)
-          </button>
-        </div>
-      </div>
-    </section>
+    <p>
+      Unduh hasil simulasi untuk keperluan administrasi internal
+      kurikulum. File tidak akan dipublikasikan ke website.
+    </p>
+
+    <div class="button-row">
+      <button
+        type="button"
+        class="admin-button"
+        id="downloadWordButton"
+        disabled
+      >
+        Unduh Word (.docx)
+      </button>
+
+      <button
+        type="button"
+        class="admin-button"
+        id="downloadPdfButton"
+        disabled
+      >
+        Unduh PDF (.pdf)
+      </button>
+
+      <button
+        type="button"
+        class="admin-button"
+        id="downloadExcelButton"
+        disabled
+      >
+        Unduh Excel (.xlsx)
+      </button>
+    </div>
+  </div>
+</section>
+
 
     <a class="back-link" href="administrasi-kurikulum.html">
       ← Kembali ke Administrasi Kurikulum
