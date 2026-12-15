@@ -14,16 +14,6 @@
   const statusBox = $("statusMessage");
   const summaryBox = $("scheduleSummary");
   const selectAllButton = $("selectAllAssignmentsButton");
-    // KONTROL EKSPOR JADWAL
-  const exportClassSelection = $("exportClassSelection");
-  const selectAllExportButton = $("selectAllExportClassesButton");
-  const clearExportButton = $("clearExportClassesButton");
-
-  const downloadWordButton = $("downloadWordButton");
-  const downloadPdfButton = $("downloadPdfButton");
-  const downloadExcelButton = $("downloadExcelButton");
-
-  let selectedExportClasses = new Set();
 
   const DAYS = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"];
 
@@ -50,145 +40,6 @@
 
   function summary(text) {
     summaryBox.textContent = text;
-  }
-
-  // RESET PILIHAN KELAS EKSPOR
-  function resetExportSelection() {
-    selectedExportClasses.clear();
-
-    exportClassSelection.innerHTML =
-      "<p>Belum ada jadwal yang dapat dipilih.</p>";
-
-    selectAllExportButton.disabled = true;
-    clearExportButton.disabled = true;
-
-    downloadWordButton.disabled = true;
-    downloadPdfButton.disabled = true;
-    downloadExcelButton.disabled = true;
-  }
-
-  // MENAMPILKAN DAFTAR KELAS YANG MEMILIKI JADWAL
-  function renderExportClassSelection() {
-    selectedExportClasses.clear();
-
-    const classes = [
-      ...new Set(
-        previewSchedules.map(item => item.class_name)
-      )
-    ];
-
-    const classOrder = [
-      "X PH",
-      "X ULP",
-      "XI PH",
-      "XI ULP",
-      "XII PH",
-      "XII ULP"
-    ];
-
-    classes.sort((a, b) => {
-      const indexA = classOrder.indexOf(a);
-      const indexB = classOrder.indexOf(b);
-
-      if (indexA === -1 && indexB === -1) {
-        return a.localeCompare(b);
-      }
-
-      if (indexA === -1) return 1;
-      if (indexB === -1) return -1;
-
-      return indexA - indexB;
-    });
-
-    if (!classes.length) {
-      resetExportSelection();
-      return;
-    }
-
-    // Secara default seluruh kelas yang tersedia dipilih.
-    classes.forEach(className => {
-      selectedExportClasses.add(className);
-    });
-
-    exportClassSelection.innerHTML = classes.map(className => `
-      <label style="
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        margin: 6px 16px 6px 0;
-        cursor: pointer;
-      ">
-        <input
-          type="checkbox"
-          class="export-class-checkbox"
-          data-class="${escapeHTML(className)}"
-          checked
-        >
-        <span>${escapeHTML(className)}</span>
-      </label>
-    `).join("");
-
-    exportClassSelection
-      .querySelectorAll(".export-class-checkbox")
-      .forEach(checkbox => {
-        checkbox.addEventListener("change", () => {
-          const className = checkbox.dataset.class;
-
-          if (checkbox.checked) {
-            selectedExportClasses.add(className);
-          } else {
-            selectedExportClasses.delete(className);
-          }
-
-          updateExportSelectionButtons();
-        });
-      });
-
-    updateExportSelectionButtons();
-  }
-
-  // MEMPERBARUI STATUS TOMBOL
-  function updateExportSelectionButtons() {
-    const checkboxes = exportClassSelection.querySelectorAll(
-      ".export-class-checkbox"
-    );
-
-    const hasClasses = checkboxes.length > 0;
-    const hasSelection = selectedExportClasses.size > 0;
-
-    selectAllExportButton.disabled = !hasClasses;
-    clearExportButton.disabled = !hasSelection;
-
-    // Tombol unduhan akan diaktifkan setelah fungsi
-    // ekspor Word, PDF, dan Excel selesai dipasang.
-    downloadWordButton.disabled = true;
-    downloadPdfButton.disabled = true;
-    downloadExcelButton.disabled = true;
-  }
-
-  // PILIH SEMUA KELAS
-  function selectAllExportClasses() {
-    exportClassSelection
-      .querySelectorAll(".export-class-checkbox")
-      .forEach(checkbox => {
-        checkbox.checked = true;
-        selectedExportClasses.add(checkbox.dataset.class);
-      });
-
-    updateExportSelectionButtons();
-  }
-
-  // BATALKAN SEMUA PILIHAN
-  function clearExportClasses() {
-    exportClassSelection
-      .querySelectorAll(".export-class-checkbox")
-      .forEach(checkbox => {
-        checkbox.checked = false;
-      });
-
-    selectedExportClasses.clear();
-
-    updateExportSelectionButtons();
   }
 
   function escapeHTML(value) {
@@ -453,7 +304,6 @@
     publishedSchedules = [];
     previewSchedules = [];
     assignmentsChecked = false;
-        resetExportSelection();
 
     assignmentBody.innerHTML = "";
     matrixContainer.innerHTML = "";
@@ -834,105 +684,74 @@
       };
     }
 
-   
-function remove(keys) {
-  state.teacherBusy.delete(keys.teacherKey);
-  state.classBusy.delete(keys.classKey);
-  state.classSubjectDay.delete(keys.subjectDayKey);
+    function remove(keys) {
+      state.teacherBusy.delete(keys.teacherKey);
+      state.classBusy.delete(keys.classKey);
+      state.classSubjectDay.delete(keys.subjectDayKey);
 
-  decrement(state.teacherDayCount, keys.teacherDayKey);
-  decrement(state.classBlockCount, keys.classId);
+      decrement(state.teacherDayCount, keys.teacherDayKey);
+      decrement(state.classBlockCount, keys.classId);
 
-  const daySlots = state.teacherDaySlots.get(keys.teacherDayKey);
+      const daySlots = state.teacherDaySlots.get(keys.teacherDayKey);
 
-  if (daySlots) {
-    daySlots.delete(keys.blockIndex);
+      if (daySlots) {
+        daySlots.delete(keys.blockIndex);
 
-    if (!daySlots.size) {
-      state.teacherDaySlots.delete(keys.teacherDayKey);
-    }
-  }
+        if (!daySlots.size) {
+          state.teacherDaySlots.delete(keys.teacherDayKey);
+        }
+      }
 
-  state.schedules.pop();
-}
-
-function placementScore(task, slot) {
-  const item = task.assignment;
-
-  // PRIORITAS 1: Memadatkan pembelajaran kelas.
-  const classSlots = state.schedules
-    .filter(
-      (entry) =>
-        entry.class_id === item.class_id &&
-        entry.dayIndex === slot.dayIndex
-    )
-    .map((entry) => entry.blockIndex);
-
-  let score = 0;
-
-  if (classSlots.length === 0) {
-    // Hindari membuka hari baru jika masih ada
-    // kemungkinan menggunakan hari yang sudah aktif.
-    score += 45;
-  } else {
-    const adjacent = classSlots.some(
-      (index) =>
-        Math.abs(index - slot.blockIndex) === 1
-    );
-
-    const nearestDistance = Math.min(
-      ...classSlots.map(
-        (index) => Math.abs(index - slot.blockIndex)
-      )
-    );
-
-    if (adjacent) {
-      score -= 120;
-    } else {
-      score += (nearestDistance - 1) * 45;
+      state.schedules.pop();
     }
 
-    // Hari yang sudah memiliki pembelajaran
-    // mendapat prioritas lebih tinggi.
-    score -= classSlots.length * 35;
-  }
+    function placementScore(task, slot) {
+      const item = task.assignment;
 
-  // PRIORITAS 2: Efisiensi jadwal guru.
-  const teacherDayKey =
-    `${item.teacher_id}|${slot.dayIndex}`;
+      const teacherDayKey =
+        `${item.teacher_id}|${slot.dayIndex}`;
 
-  const teacherCount =
-    state.teacherDayCount.get(teacherDayKey) || 0;
+      const teacherCount =
+        state.teacherDayCount.get(teacherDayKey) || 0;
 
-  const teacherSlots =
-    state.teacherDaySlots.get(teacherDayKey) || new Set();
+      const classCount =
+        state.schedules.filter(
+          (entry) =>
+            entry.class_id === item.class_id &&
+            entry.dayIndex === slot.dayIndex
+        ).length;
 
-  if (teacherCount === 1) {
-    const teacherAdjacent =
-      teacherSlots.has(slot.blockIndex - 1) ||
-      teacherSlots.has(slot.blockIndex + 1);
+      const teacherSlots =
+        state.teacherDaySlots.get(teacherDayKey) || new Set();
 
-    score += teacherAdjacent ? -30 : 25;
-  }
+      let score = 0;
 
-  score += teacherCount * 12;
+      if (teacherCount === 1) {
+        const adjacent =
+          teacherSlots.has(slot.blockIndex - 1) ||
+          teacherSlots.has(slot.blockIndex + 1);
 
-  if (teacherSlots.size) {
-    const nearestTeacherDistance = Math.min(
-      ...Array.from(teacherSlots).map(
-        (index) => Math.abs(index - slot.blockIndex)
-      )
-    );
+        score += adjacent ? -30 : 25;
+      }
 
-    score += nearestTeacherDistance * 5;
-  }
+      score += teacherCount * 12;
+      score += classCount * 8;
 
-  // Pemecah nilai seri.
-  score += slot.dayIndex * 0.1;
-  score += slot.blockIndex * 0.01;
+      if (teacherSlots.size) {
+        const nearestDistance = Math.min(
+          ...Array.from(teacherSlots).map(
+            (index) => Math.abs(index - slot.blockIndex)
+          )
+        );
 
-  return score;
-}
+        score += nearestDistance * 5;
+      }
+
+      score += slot.dayIndex * 0.1;
+      score += slot.blockIndex * 0.01;
+
+      return score;
+    }
 
     function search(remainingTasks) {
       if (!remainingTasks.length) return true;
@@ -1011,10 +830,9 @@ function placementScore(task, slot) {
   }
 
   async function generateSimulation() {
-       generateButton.disabled = true;
+    generateButton.disabled = true;
     previewSchedules = [];
 
-    resetExportSelection();
     matrixContainer.innerHTML =
       "<p>Sedang memproses simulasi...</p>";
 
@@ -1110,7 +928,6 @@ function placementScore(task, slot) {
       console.error(error);
 
       previewSchedules = [];
-          resetExportSelection();
       matrixContainer.innerHTML =
         "<p>Simulasi tidak berhasil dibuat.</p>";
 
@@ -1294,26 +1111,13 @@ function placementScore(task, slot) {
         </div>
       `;
 
-        matrixContainer.insertAdjacentHTML("beforeend", html);
+      matrixContainer.insertAdjacentHTML("beforeend", html);
     });
-
-    // Tampilkan pilihan kelas setelah matriks selesai dibuat.
-    renderExportClassSelection();
   }
 
-   loadButton.addEventListener("click", loadAssignments);
+  loadButton.addEventListener("click", loadAssignments);
   generateButton.addEventListener("click", generateSimulation);
   selectAllButton.addEventListener("click", selectAllAssignments);
-
-  selectAllExportButton.addEventListener(
-    "click",
-    selectAllExportClasses
-  );
-
-  clearExportButton.addEventListener(
-    "click",
-    clearExportClasses
-  );
 
   if (!db) {
     message("Supabase belum terhubung.", "error");
