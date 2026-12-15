@@ -684,74 +684,105 @@
       };
     }
 
-    function remove(keys) {
-      state.teacherBusy.delete(keys.teacherKey);
-      state.classBusy.delete(keys.classKey);
-      state.classSubjectDay.delete(keys.subjectDayKey);
+   
+function remove(keys) {
+  state.teacherBusy.delete(keys.teacherKey);
+  state.classBusy.delete(keys.classKey);
+  state.classSubjectDay.delete(keys.subjectDayKey);
 
-      decrement(state.teacherDayCount, keys.teacherDayKey);
-      decrement(state.classBlockCount, keys.classId);
+  decrement(state.teacherDayCount, keys.teacherDayKey);
+  decrement(state.classBlockCount, keys.classId);
 
-      const daySlots = state.teacherDaySlots.get(keys.teacherDayKey);
+  const daySlots = state.teacherDaySlots.get(keys.teacherDayKey);
 
-      if (daySlots) {
-        daySlots.delete(keys.blockIndex);
+  if (daySlots) {
+    daySlots.delete(keys.blockIndex);
 
-        if (!daySlots.size) {
-          state.teacherDaySlots.delete(keys.teacherDayKey);
-        }
-      }
+    if (!daySlots.size) {
+      state.teacherDaySlots.delete(keys.teacherDayKey);
+    }
+  }
 
-      state.schedules.pop();
+  state.schedules.pop();
+}
+
+function placementScore(task, slot) {
+  const item = task.assignment;
+
+  // PRIORITAS 1: Memadatkan pembelajaran kelas.
+  const classSlots = state.schedules
+    .filter(
+      (entry) =>
+        entry.class_id === item.class_id &&
+        entry.dayIndex === slot.dayIndex
+    )
+    .map((entry) => entry.blockIndex);
+
+  let score = 0;
+
+  if (classSlots.length === 0) {
+    // Hindari membuka hari baru jika masih ada
+    // kemungkinan menggunakan hari yang sudah aktif.
+    score += 45;
+  } else {
+    const adjacent = classSlots.some(
+      (index) =>
+        Math.abs(index - slot.blockIndex) === 1
+    );
+
+    const nearestDistance = Math.min(
+      ...classSlots.map(
+        (index) => Math.abs(index - slot.blockIndex)
+      )
+    );
+
+    if (adjacent) {
+      score -= 120;
+    } else {
+      score += (nearestDistance - 1) * 45;
     }
 
-    function placementScore(task, slot) {
-      const item = task.assignment;
+    // Hari yang sudah memiliki pembelajaran
+    // mendapat prioritas lebih tinggi.
+    score -= classSlots.length * 35;
+  }
 
-      const teacherDayKey =
-        `${item.teacher_id}|${slot.dayIndex}`;
+  // PRIORITAS 2: Efisiensi jadwal guru.
+  const teacherDayKey =
+    `${item.teacher_id}|${slot.dayIndex}`;
 
-      const teacherCount =
-        state.teacherDayCount.get(teacherDayKey) || 0;
+  const teacherCount =
+    state.teacherDayCount.get(teacherDayKey) || 0;
 
-      const classCount =
-        state.schedules.filter(
-          (entry) =>
-            entry.class_id === item.class_id &&
-            entry.dayIndex === slot.dayIndex
-        ).length;
+  const teacherSlots =
+    state.teacherDaySlots.get(teacherDayKey) || new Set();
 
-      const teacherSlots =
-        state.teacherDaySlots.get(teacherDayKey) || new Set();
+  if (teacherCount === 1) {
+    const teacherAdjacent =
+      teacherSlots.has(slot.blockIndex - 1) ||
+      teacherSlots.has(slot.blockIndex + 1);
 
-      let score = 0;
+    score += teacherAdjacent ? -30 : 25;
+  }
 
-      if (teacherCount === 1) {
-        const adjacent =
-          teacherSlots.has(slot.blockIndex - 1) ||
-          teacherSlots.has(slot.blockIndex + 1);
+  score += teacherCount * 12;
 
-        score += adjacent ? -30 : 25;
-      }
+  if (teacherSlots.size) {
+    const nearestTeacherDistance = Math.min(
+      ...Array.from(teacherSlots).map(
+        (index) => Math.abs(index - slot.blockIndex)
+      )
+    );
 
-      score += teacherCount * 12;
-      score += classCount * 8;
+    score += nearestTeacherDistance * 5;
+  }
 
-      if (teacherSlots.size) {
-        const nearestDistance = Math.min(
-          ...Array.from(teacherSlots).map(
-            (index) => Math.abs(index - slot.blockIndex)
-          )
-        );
+  // Pemecah nilai seri.
+  score += slot.dayIndex * 0.1;
+  score += slot.blockIndex * 0.01;
 
-        score += nearestDistance * 5;
-      }
-
-      score += slot.dayIndex * 0.1;
-      score += slot.blockIndex * 0.01;
-
-      return score;
-    }
+  return score;
+}
 
     function search(remainingTasks) {
       if (!remainingTasks.length) return true;
