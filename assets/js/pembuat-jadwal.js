@@ -14,6 +14,16 @@
   const statusBox = $("statusMessage");
   const summaryBox = $("scheduleSummary");
   const selectAllButton = $("selectAllAssignmentsButton");
+    // KONTROL EKSPOR JADWAL
+  const exportClassSelection = $("exportClassSelection");
+  const selectAllExportButton = $("selectAllExportClassesButton");
+  const clearExportButton = $("clearExportClassesButton");
+
+  const downloadWordButton = $("downloadWordButton");
+  const downloadPdfButton = $("downloadPdfButton");
+  const downloadExcelButton = $("downloadExcelButton");
+
+  let selectedExportClasses = new Set();
 
   const DAYS = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"];
 
@@ -40,6 +50,144 @@
 
   function summary(text) {
     summaryBox.textContent = text;
+      // RESET PILIHAN KELAS EKSPOR
+  function resetExportSelection() {
+    selectedExportClasses.clear();
+
+    exportClassSelection.innerHTML =
+      "<p>Belum ada jadwal yang dapat dipilih.</p>";
+
+    selectAllExportButton.disabled = true;
+    clearExportButton.disabled = true;
+
+    downloadWordButton.disabled = true;
+    downloadPdfButton.disabled = true;
+    downloadExcelButton.disabled = true;
+  }
+
+  // MENAMPILKAN DAFTAR KELAS YANG MEMILIKI JADWAL
+  function renderExportClassSelection() {
+    selectedExportClasses.clear();
+
+    const classes = [
+      ...new Set(
+        previewSchedules.map(item => item.class_name)
+      )
+    ];
+
+    const classOrder = [
+      "X PH",
+      "X ULP",
+      "XI PH",
+      "XI ULP",
+      "XII PH",
+      "XII ULP"
+    ];
+
+    classes.sort((a, b) => {
+      const indexA = classOrder.indexOf(a);
+      const indexB = classOrder.indexOf(b);
+
+      if (indexA === -1 && indexB === -1) {
+        return a.localeCompare(b);
+      }
+
+      if (indexA === -1) return 1;
+      if (indexB === -1) return -1;
+
+      return indexA - indexB;
+    });
+
+    if (!classes.length) {
+      resetExportSelection();
+      return;
+    }
+
+    // Secara default seluruh kelas yang tersedia dipilih.
+    classes.forEach(className => {
+      selectedExportClasses.add(className);
+    });
+
+    exportClassSelection.innerHTML = classes.map(className => `
+      <label style="
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin: 6px 16px 6px 0;
+        cursor: pointer;
+      ">
+        <input
+          type="checkbox"
+          class="export-class-checkbox"
+          data-class="${escapeHTML(className)}"
+          checked
+        >
+        <span>${escapeHTML(className)}</span>
+      </label>
+    `).join("");
+
+    exportClassSelection
+      .querySelectorAll(".export-class-checkbox")
+      .forEach(checkbox => {
+        checkbox.addEventListener("change", () => {
+          const className = checkbox.dataset.class;
+
+          if (checkbox.checked) {
+            selectedExportClasses.add(className);
+          } else {
+            selectedExportClasses.delete(className);
+          }
+
+          updateExportSelectionButtons();
+        });
+      });
+
+    updateExportSelectionButtons();
+  }
+
+  // MEMPERBARUI STATUS TOMBOL
+  function updateExportSelectionButtons() {
+    const checkboxes = exportClassSelection.querySelectorAll(
+      ".export-class-checkbox"
+    );
+
+    const hasClasses = checkboxes.length > 0;
+    const hasSelection = selectedExportClasses.size > 0;
+
+    selectAllExportButton.disabled = !hasClasses;
+    clearExportButton.disabled = !hasSelection;
+
+    // Tombol unduhan akan diaktifkan setelah fungsi
+    // ekspor Word, PDF, dan Excel selesai dipasang.
+    downloadWordButton.disabled = true;
+    downloadPdfButton.disabled = true;
+    downloadExcelButton.disabled = true;
+  }
+
+  // PILIH SEMUA KELAS
+  function selectAllExportClasses() {
+    exportClassSelection
+      .querySelectorAll(".export-class-checkbox")
+      .forEach(checkbox => {
+        checkbox.checked = true;
+        selectedExportClasses.add(checkbox.dataset.class);
+      });
+
+    updateExportSelectionButtons();
+  }
+
+  // BATALKAN SEMUA PILIHAN
+  function clearExportClasses() {
+    exportClassSelection
+      .querySelectorAll(".export-class-checkbox")
+      .forEach(checkbox => {
+        checkbox.checked = false;
+      });
+
+    selectedExportClasses.clear();
+
+    updateExportSelectionButtons();
+  }
   }
 
   function escapeHTML(value) {
@@ -304,6 +452,7 @@
     publishedSchedules = [];
     previewSchedules = [];
     assignmentsChecked = false;
+        resetExportSelection();
 
     assignmentBody.innerHTML = "";
     matrixContainer.innerHTML = "";
@@ -861,9 +1010,10 @@ function placementScore(task, slot) {
   }
 
   async function generateSimulation() {
-    generateButton.disabled = true;
+       generateButton.disabled = true;
     previewSchedules = [];
 
+    resetExportSelection();
     matrixContainer.innerHTML =
       "<p>Sedang memproses simulasi...</p>";
 
@@ -959,6 +1109,7 @@ function placementScore(task, slot) {
       console.error(error);
 
       previewSchedules = [];
+          resetExportSelection();
       matrixContainer.innerHTML =
         "<p>Simulasi tidak berhasil dibuat.</p>";
 
@@ -1142,13 +1293,26 @@ function placementScore(task, slot) {
         </div>
       `;
 
-      matrixContainer.insertAdjacentHTML("beforeend", html);
+        matrixContainer.insertAdjacentHTML("beforeend", html);
     });
+
+    // Tampilkan pilihan kelas setelah matriks selesai dibuat.
+    renderExportClassSelection();
   }
 
-  loadButton.addEventListener("click", loadAssignments);
+   loadButton.addEventListener("click", loadAssignments);
   generateButton.addEventListener("click", generateSimulation);
   selectAllButton.addEventListener("click", selectAllAssignments);
+
+  selectAllExportButton.addEventListener(
+    "click",
+    selectAllExportClasses
+  );
+
+  clearExportButton.addEventListener(
+    "click",
+    clearExportClasses
+  );
 
   if (!db) {
     message("Supabase belum terhubung.", "error");
