@@ -427,6 +427,7 @@
   // MEMBUAT DAFTAR KEGIATAN BULANAN
 
   
+
 function createMonthAgenda(monthEvents) {
   const agenda = document.createElement("div");
   agenda.className = "month-agenda";
@@ -450,97 +451,117 @@ function createMonthAgenda(monthEvents) {
 
   const initialLimit = 3;
   let expanded = false;
+  const eventItems = [];
 
-  const toggle = document.createElement("button");
-  toggle.type = "button";
-  toggle.className = "month-agenda-toggle";
+  monthEvents.forEach(function (item, index) {
+    const eventItem = document.createElement("div");
+    eventItem.className = "month-agenda-item";
 
-  function renderItems() {
-    list.innerHTML = "";
+    eventItem.style.borderLeftColor =
+      categoryColors[item.category] || categoryColors["Lainnya"];
 
-    const visibleEvents = expanded
-      ? monthEvents
-      : monthEvents.slice(0, initialLimit);
+    const date = document.createElement("div");
+    date.className = "month-agenda-date";
 
-    visibleEvents.forEach(function (item) {
-      const eventItem = document.createElement("div");
-      eventItem.className = "month-agenda-item";
+    const start = new Date(item.start_date + "T00:00:00");
+    const end = new Date(
+      (item.end_date || item.start_date) + "T00:00:00"
+    );
 
-      eventItem.style.borderLeftColor =
-        categoryColors[item.category] || categoryColors["Lainnya"];
+    const formatDate = function (value) {
+      return value.toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+    };
 
-      const date = document.createElement("div");
-      date.className = "month-agenda-date";
+    date.textContent =
+      item.end_date && item.end_date !== item.start_date
+        ? formatDate(start) + " – " + formatDate(end)
+        : formatDate(start);
 
-      const start = new Date(item.start_date + "T00:00:00");
-      const end = new Date(
-        (item.end_date || item.start_date) + "T00:00:00"
-      );
+    const title = document.createElement("div");
+    title.className = "month-agenda-title";
+    title.textContent = item.title;
 
-      const formatDate = function (value) {
-        return value.toLocaleDateString("id-ID", {
-          day: "numeric",
-          month: "long",
-          year: "numeric"
-        });
-      };
+    const category = document.createElement("span");
+    category.className = "month-agenda-category";
+    category.textContent = item.category || "Lainnya";
 
-      date.textContent =
-        item.end_date && item.end_date !== item.start_date
-          ? formatDate(start) + " – " + formatDate(end)
-          : formatDate(start);
+    category.style.color =
+      categoryColors[item.category] || categoryColors["Lainnya"];
 
-      const title = document.createElement("div");
-      title.className = "month-agenda-title";
-      title.textContent = item.title;
+    const meta = document.createElement("div");
+    meta.className = "month-agenda-meta";
 
-      const category = document.createElement("span");
-      category.className = "month-agenda-category";
-      category.textContent = item.category || "Lainnya";
+    meta.textContent =
+      "Penanggung jawab: " + (item.responsible_person || "-") +
+      " | Pelaksana: " + (item.implementing_person || "-");
 
-      category.style.color =
-        categoryColors[item.category] || categoryColors["Lainnya"];
+    eventItem.appendChild(date);
+    eventItem.appendChild(title);
+    eventItem.appendChild(category);
+    eventItem.appendChild(meta);
 
-      const meta = document.createElement("div");
-      meta.className = "month-agenda-meta";
+    if (item.description) {
+      const description = document.createElement("div");
+      description.className = "month-agenda-meta";
+      description.textContent = "Keterangan: " + item.description;
+      eventItem.appendChild(description);
+    }
 
-      meta.textContent =
-        "Penanggung jawab: " + (item.responsible_person || "-") +
-        " | Pelaksana: " + (item.implementing_person || "-");
+    if (index >= initialLimit) {
+      eventItem.style.display = "none";
+    }
 
-      eventItem.appendChild(date);
-      eventItem.appendChild(title);
-      eventItem.appendChild(category);
-      eventItem.appendChild(meta);
-
-      if (item.description) {
-        const description = document.createElement("div");
-        description.className = "month-agenda-meta";
-        description.textContent = "Keterangan: " + item.description;
-        eventItem.appendChild(description);
-      }
-
-      list.appendChild(eventItem);
-    });
-
-    toggle.textContent = expanded
-      ? "Tampilkan lebih sedikit"
-      : "Lihat seluruh kegiatan (" + monthEvents.length + ")";
-  }
+    list.appendChild(eventItem);
+    eventItems.push(eventItem);
+  });
 
   if (monthEvents.length > initialLimit) {
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "month-agenda-toggle";
+    toggle.textContent =
+      "Lihat seluruh kegiatan (" + monthEvents.length + ")";
+
     toggle.addEventListener("click", function () {
       expanded = !expanded;
-      renderItems();
+
+      eventItems.forEach(function (item, index) {
+        item.style.display =
+          expanded || index < initialLimit ? "" : "none";
+      });
+
+      toggle.textContent = expanded
+        ? "Tampilkan lebih sedikit"
+        : "Lihat seluruh kegiatan (" + monthEvents.length + ")";
     });
 
     agenda.appendChild(toggle);
   }
 
-  renderItems();
-
   return agenda;
 }
+
+// MENAMPILKAN SELURUH KEGIATAN SAAT CETAK
+window.addEventListener("beforeprint", function () {
+  document.querySelectorAll(".month-agenda-item").forEach(function (item) {
+    item.style.display = "";
+  });
+});
+
+// MENGEMBALIKAN TAMPILAN SETELAH CETAK
+window.addEventListener("afterprint", function () {
+  document.querySelectorAll(".month-agenda").forEach(function (agenda) {
+    const items = agenda.querySelectorAll(".month-agenda-item");
+
+    items.forEach(function (item, index) {
+      item.style.display = index < 3 ? "" : "none";
+    });
+  });
+});
 
 
   // DETAIL KEGIATAN SAAT TANGGAL DIKLIK
