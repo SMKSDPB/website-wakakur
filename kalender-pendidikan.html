@@ -532,7 +532,95 @@
     grid-column: auto;
   }
 }
-  </style>
+  
+/* PENGATURAN CETAK KALENDER */
+@page {
+  size: A4 landscape;
+  margin: 10mm;
+}
+
+@media print {
+  body {
+    background: #fff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .calendar-container {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+  }
+
+  .back-link,
+  .toolbar,
+  .calendar-note,
+  .event-modal,
+  .page-footer,
+  .month-agenda-toggle {
+    display: none !important;
+  }
+
+  .page-header {
+    background: #901518 !important;
+    color: #fff !important;
+    border-radius: 0;
+    margin-bottom: 10px;
+    padding: 12px 18px;
+  }
+
+  .semester-section {
+    margin-bottom: 12px;
+    page-break-inside: auto;
+  }
+
+  .semester-heading {
+    margin-bottom: 8px;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-left: 5px solid #f5d66e;
+  }
+
+  .months-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px;
+  }
+
+  .month-card {
+    break-inside: avoid;
+    border: 1px solid #bbb;
+  }
+
+  .month-title {
+    background: #901518 !important;
+    color: #fff !important;
+  }
+
+  .month-agenda {
+    padding: 7px;
+  }
+
+  .month-agenda-item {
+    break-inside: avoid;
+  }
+
+  .month-agenda-category,
+  .day-cell,
+  .legend-color {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .legend-card {
+    break-inside: avoid;
+    margin-top: 10px;
+  }
+
+  .day-cell {
+    min-height: 25px;
+  }
+}
+</style>
 </head>
 
 <body>
