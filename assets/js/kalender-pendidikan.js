@@ -3,10 +3,29 @@
   "use strict";
 
   const client = window.supabaseClient;
+  const $ = (id) => document.getElementById(id);
 
-  const academicYearInput = document.getElementById("academicYear");
-  const ganjilContainer = document.getElementById("semesterGanjil");
-  const genapContainer = document.getElementById("semesterGenap");
+  const academicYearInput = $("academicYear");
+  const ganjilContainer = $("semesterGanjil");
+  const genapContainer = $("semesterGenap");
+
+  // Elemen modal
+  const addEventButton = $("addEventButton");
+  const eventModal = $("eventModal");
+  const eventForm = $("eventForm");
+  const eventModalTitle = $("eventModalTitle");
+  const cancelEventButton = $("cancelEventButton");
+  const saveEventButton = $("saveEventButton");
+
+  // Elemen formulir
+  const eventIdInput = $("eventId");
+  const eventTitleInput = $("eventTitle");
+  const eventCategoryInput = $("eventCategory");
+  const eventStartDateInput = $("eventStartDate");
+  const eventEndDateInput = $("eventEndDate");
+  const eventResponsibleInput = $("eventResponsible");
+  const eventImplementerInput = $("eventImplementer");
+  const eventDescriptionInput = $("eventDescription");
 
   const categoryColors = {
     "Kegiatan Akademik": "#2563eb",
@@ -27,6 +46,47 @@
   const dayNames = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 
   let events = [];
+
+  // ==========================================
+  // VALIDASI TAHUN AJARAN
+  // ==========================================
+
+  function getAcademicYearParts() {
+    const parts = academicYearInput.value.trim().split("/");
+
+    const startYear = Number(parts[0]);
+    const endYear = Number(parts[1]);
+
+    if (
+      parts.length !== 2 ||
+      !Number.isInteger(startYear) ||
+      !Number.isInteger(endYear) ||
+      endYear !== startYear + 1
+    ) {
+      throw new Error("Format tahun ajaran tidak valid.");
+    }
+
+    return { startYear, endYear };
+  }
+
+  function getSemester(dateString) {
+    const month = Number(dateString.substring(5, 7));
+
+    return month >= 7 && month <= 12 ? "Ganjil" : "Genap";
+  }
+
+  function isDateWithinAcademicYear(dateString) {
+    const { startYear, endYear } = getAcademicYearParts();
+
+    const start = `${startYear}-07-01`;
+    const end = `${endYear}-06-30`;
+
+    return dateString >= start && dateString <= end;
+  }
+
+  // ==========================================
+  // MEMUAT DATA KEGIATAN
+  // ==========================================
 
   async function loadEvents() {
     const academicYear = academicYearInput.value.trim();
@@ -58,6 +118,152 @@
     events = data || [];
     renderCalendar();
   }
+
+  // ==========================================
+  // MODAL TAMBAH KEGIATAN
+  // ==========================================
+
+  function openEventModal() {
+    eventForm.reset();
+    eventIdInput.value = "";
+
+    eventModalTitle.textContent = "Tambah Kegiatan";
+    saveEventButton.textContent = "Simpan Kegiatan";
+
+    eventModal.classList.add("active");
+    eventTitleInput.focus();
+  }
+
+  function closeEventModal() {
+    eventModal.classList.remove("active");
+    eventForm.reset();
+    eventIdInput.value = "";
+  }
+
+  addEventButton.addEventListener("click", openEventModal);
+
+  cancelEventButton.addEventListener("click", closeEventModal);
+
+  eventModal.addEventListener("click", function (event) {
+    if (event.target === eventModal) {
+      closeEventModal();
+    }
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (
+      event.key === "Escape" &&
+      eventModal.classList.contains("active")
+    ) {
+      closeEventModal();
+    }
+  });
+
+  // ==========================================
+  // MENYIMPAN KEGIATAN BARU
+  // ==========================================
+
+  eventForm.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    const title = eventTitleInput.value.trim();
+    const category = eventCategoryInput.value;
+    const startDate = eventStartDateInput.value;
+    const endDate = eventEndDateInput.value || null;
+    const responsible = eventResponsibleInput.value.trim();
+    const implementer = eventImplementerInput.value.trim();
+    const description = eventDescriptionInput.value.trim();
+
+    if (
+      !title ||
+      !category ||
+      !startDate ||
+      !responsible ||
+      !implementer
+    ) {
+      alert("Mohon lengkapi semua kolom wajib.");
+      return;
+    }
+
+    if (!categoryColors[category]) {
+      alert("Kategori kegiatan tidak valid.");
+      return;
+    }
+
+    try {
+      if (!isDateWithinAcademicYear(startDate)) {
+        alert("Tanggal kegiatan harus berada dalam tahun ajaran " +
+          academicYearInput.value + ".");
+        return;
+      }
+
+      if (endDate) {
+        if (endDate < startDate) {
+          alert("Tanggal selesai tidak boleh lebih awal dari tanggal mulai.");
+          return;
+        }
+
+        if (!isDateWithinAcademicYear(endDate)) {
+          alert("Tanggal selesai harus berada dalam tahun ajaran " +
+            academicYearInput.value + ".");
+          return;
+        }
+      }
+
+      const { startYear, endYear } = getAcademicYearParts();
+
+      const semester = getSemester(startDate);
+
+      if (
+        (semester === "Ganjil" && !startDate.startsWith(String(startYear))) ||
+        (semester === "Genap" && !startDate.startsWith(String(endYear)))
+      ) {
+        alert("Tanggal kegiatan tidak sesuai dengan tahun ajaran.");
+        return;
+      }
+
+      saveEventButton.disabled = true;
+      saveEventButton.textContent = "Menyimpan...";
+
+      const { error } = await client
+        .from("academic_events")
+        .insert({
+          title: title,
+          description: description || null,
+          start_date: startDate,
+          end_date: endDate,
+          category: category,
+          responsible_person: responsible,
+          implementing_person: implementer,
+          academic_year: academicYearInput.value.trim(),
+          semester: semester,
+          is_published: false
+        });
+
+      if (error) {
+        console.error("Gagal menyimpan kegiatan:", error.message);
+        alert("Gagal menyimpan kegiatan: " + error.message);
+        return;
+      }
+
+      alert("Kegiatan berhasil disimpan.");
+
+      closeEventModal();
+      await loadEvents();
+
+    } catch (error) {
+      console.error("Kesalahan penyimpanan:", error);
+      alert(error.message || "Terjadi kesalahan saat menyimpan kegiatan.");
+
+    } finally {
+      saveEventButton.disabled = false;
+      saveEventButton.textContent = "Simpan Kegiatan";
+    }
+  });
+
+  // ==========================================
+  // MENAMPILKAN KEGIATAN PADA KALENDER
+  // ==========================================
 
   function getEventsForDate(dateString) {
     return events.filter(function (event) {
@@ -130,6 +336,7 @@
 
     for (let day = 1; day <= totalDays; day++) {
       const date = new Date(year, month, day);
+
       const dateString = [
         year,
         String(month + 1).padStart(2, "0"),
@@ -189,6 +396,10 @@
     return card;
   }
 
+  // ==========================================
+  // DETAIL KEGIATAN
+  // ==========================================
+
   function showEventDetails(dateString, dayEvents) {
     const details = dayEvents.map(function (item) {
       return [
@@ -204,6 +415,10 @@
       "KEGIATAN TANGGAL " + dateString + "\n\n" + details
     );
   }
+
+  // ==========================================
+  // AUTENTIKASI DAN INISIALISASI
+  // ==========================================
 
   async function initialize() {
     if (!client) {
