@@ -1,0 +1,609 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+
+  <title>Kalender Pendidikan Internal - Website Wakakur</title>
+
+  <link rel="stylesheet" href="assets/css/style.css">
+
+  <style>
+    :root {
+      --maroon: #901518;
+      --gold: #f5d66e;
+      --background: #f5f6f8;
+      --border: #e5e7eb;
+      --text: #252525;
+      --muted: #6b7280;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+      font-family: Arial, sans-serif;
+    }
+
+    .calendar-container {
+      width: min(1200px, 95%);
+      margin: 30px auto;
+    }
+
+    .page-header {
+      background: var(--maroon);
+      color: white;
+      padding: 25px;
+      border-radius: 12px;
+      margin-bottom: 22px;
+    }
+
+    .page-header h1 {
+      margin: 0 0 8px;
+      font-size: 25px;
+    }
+
+    .page-header p {
+      margin: 0;
+      opacity: .9;
+      font-size: 14px;
+    }
+
+    .toolbar {
+      background: white;
+      padding: 18px;
+      border-radius: 12px;
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+      border: 1px solid var(--border);
+    }
+
+    .year-control {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .year-control label {
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .year-control input {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 14px;
+      width: 160px;
+    }
+
+    .toolbar-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-buttons button {
+      border: none;
+      padding: 10px 15px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .btn-primary {
+      background: var(--maroon);
+      color: white;
+    }
+
+    .btn-secondary {
+      background: #f1f1f1;
+      color: #333;
+    }
+
+    .semester-section {
+      margin-bottom: 28px;
+    }
+
+    .semester-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-left: 5px solid var(--gold);
+      padding: 12px 15px;
+      background: white;
+      border-radius: 7px;
+      margin-bottom: 15px;
+    }
+
+    .semester-heading h2 {
+      margin: 0;
+      color: var(--maroon);
+      font-size: 18px;
+    }
+
+    .semester-heading span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .months-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 15px;
+    }
+
+    .month-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .month-title {
+      background: var(--maroon);
+      color: white;
+      text-align: center;
+      padding: 11px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      padding: 8px;
+      gap: 3px;
+    }
+
+    .day-name {
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 5px 0;
+    }
+
+    .day-cell {
+      min-height: 34px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 5px;
+      font-size: 11px;
+      background: #fafafa;
+      position: relative;
+    }
+
+    .day-cell.empty {
+      background: transparent;
+    }
+
+    .day-cell.weekend {
+      color: #b42318;
+      background: #fff5f5;
+    }
+
+    .day-cell.today {
+      background: var(--gold);
+      color: #292000;
+      font-weight: 800;
+      border: 1px solid #d5ad37;
+    }
+
+    .legend-card {
+      background: white;
+      padding: 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 22px;
+    }
+
+    .legend-card h3 {
+      margin: 0 0 13px;
+      color: var(--maroon);
+      font-size: 15px;
+    }
+
+    .legend-list {
+      display: flex;
+      gap: 12px 20px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: #444;
+    }
+
+    .legend-color {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .academic { background: #2563eb; }
+    .exam { background: #dc2626; }
+    .supervision { background: #9333ea; }
+    .meeting { background: #d4a017; }
+    .holiday { background: #16a34a; }
+    .school { background: var(--maroon); }
+    .other { background: #6b7280; }
+
+    .calendar-note {
+      background: #fff9e8;
+      border: 1px solid #f0d98b;
+      border-radius: 8px;
+      padding: 13px 15px;
+      font-size: 12px;
+      color: #6b5310;
+      margin-bottom: 20px;
+    }
+
+    .back-link {
+      display: inline-block;
+      text-decoration: none;
+      color: var(--maroon);
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 18px;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+
+    .page-footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 20px 0;
+    }
+
+    @media (max-width: 800px) {
+      .months-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      .calendar-container {
+        width: 94%;
+        margin: 18px auto;
+      }
+
+      .page-header {
+        padding: 20px;
+      }
+
+      .page-header h1 {
+        font-size: 20px;
+      }
+
+      .months-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .toolbar {
+        align-items: stretch;
+      }
+
+      .toolbar-buttons button {
+        flex: 1;
+      }
+
+      .year-control input {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="calendar-container">
+
+    <a href="administrasi-kurikulum.html" class="back-link">
+      ← Kembali ke Administrasi Kurikulum
+    </a>
+
+    <header class="page-header">
+      <h1>KALENDER PENDIDIKAN INTERNAL</h1>
+      <p>SMKS Dua Putra Biinmaffo</p>
+      <p>Administrasi dan Perencanaan Kegiatan Wakil Kepala Sekolah Bidang Kurikulum</p>
+    </header>
+
+    <section class="toolbar">
+
+      <div class="year-control">
+        <label for="academicYear">Tahun Ajaran</label>
+        <input
+          type="text"
+          id="academicYear"
+          value="2026/2027"
+          readonly
+        >
+      </div>
+
+      <div class="toolbar-buttons">
+        <button type="button" class="btn-secondary" disabled>
+          Cetak
+        </button>
+
+        <button type="button" class="btn-secondary" disabled>
+          Unduh PDF
+        </button>
+
+        <button type="button" class="btn-secondary" disabled>
+          Unduh Excel
+        </button>
+
+        <button type="button" class="btn-primary" disabled>
+          + Tambah Kegiatan
+        </button>
+      </div>
+
+    </section>
+
+    <div class="calendar-note">
+      <strong>Informasi:</strong>
+      Kalender ini menampilkan satu tahun ajaran penuh,
+      dimulai Juli hingga Juni tahun berikutnya.
+      Pengelolaan kegiatan akan diaktifkan pada tahap integrasi berikutnya.
+    </div>
+
+    <section class="semester-section">
+
+      <div class="semester-heading">
+        <h2>SEMESTER GANJIL</h2>
+        <span>Juli – Desember 2026</span>
+      </div>
+
+      <div class="months-grid" id="semesterGanjil"></div>
+
+    </section>
+
+    <section class="semester-section">
+
+      <div class="semester-heading">
+        <h2>SEMESTER GENAP</h2>
+        <span>Januari – Juni 2027</span>
+      </div>
+
+      <div class="months-grid" id="semesterGenap"></div>
+
+    </section>
+
+    <section class="legend-card">
+
+      <h3>KETERANGAN KATEGORI KEGIATAN</h3>
+
+      <div class="legend-list">
+
+        <div class="legend-item">
+          <span class="legend-color academic"></span>
+          Kegiatan Akademik
+        </div>
+
+        <div class="legend-item">
+          <span class="legend-color exam"></span>
+          Ujian dan Penilaian
+        </div>
+
+        <div class="legend-item">
+          <span class="legend-color supervision"></span>
+          Supervisi
+        </div>
+
+        <div class="legend-item">
+          <span class="legend-color meeting"></span>
+          Rapat dan Koordinasi
+        </div>
+
+        <div class="legend-item">
+          <span class="legend-color holiday"></span>
+          Libur dan Hari Besar
+        </div>
+
+        <div class="legend-item">
+          <span class="legend-color school"></span>
+          Kegiatan Sekolah
+        </div>
+
+        <div class="legend-item">
+          <span class="legend-color other"></span>
+          Lainnya
+        </div>
+
+      </div>
+
+    </section>
+
+    <footer class="page-footer">
+      Website Wakakur - SMKS Dua Putra Biinmaffo
+    </footer>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase.js"></script>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const client = window.supabaseClient;
+
+      async function checkAccess() {
+        if (!client) {
+          window.location.replace("login.html");
+          return false;
+        }
+
+        const { data: sessionData, error: sessionError } =
+          await client.auth.getSession();
+
+        if (sessionError || !sessionData.session) {
+          window.location.replace("login.html");
+          return false;
+        }
+
+        const user = sessionData.session.user;
+
+        const { data: profile, error: profileError } = await client
+          .from("profiles")
+          .select("role, is_active")
+          .eq("user_id", user.id)
+          .maybeSingle();
+
+        if (
+          profileError ||
+          !profile ||
+          !profile.is_active ||
+          !["admin", "wakakur"].includes(profile.role)
+        ) {
+          await client.auth.signOut();
+          window.location.replace("login.html");
+          return false;
+        }
+
+        return true;
+      }
+
+      const months = [
+        { name: "JULI", month: 6, year: 2026 },
+        { name: "AGUSTUS", month: 7, year: 2026 },
+        { name: "SEPTEMBER", month: 8, year: 2026 },
+        { name: "OKTOBER", month: 9, year: 2026 },
+        { name: "NOVEMBER", month: 10, year: 2026 },
+        { name: "DESEMBER", month: 11, year: 2026 },
+        { name: "JANUARI", month: 0, year: 2027 },
+        { name: "FEBRUARI", month: 1, year: 2027 },
+        { name: "MARET", month: 2, year: 2027 },
+        { name: "APRIL", month: 3, year: 2027 },
+        { name: "MEI", month: 4, year: 2027 },
+        { name: "JUNI", month: 5, year: 2027 }
+      ];
+
+      const dayNames = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+
+      function createMonth(monthData) {
+        const firstDay = new Date(
+          monthData.year,
+          monthData.month,
+          1
+        ).getDay();
+
+        const totalDays = new Date(
+          monthData.year,
+          monthData.month + 1,
+          0
+        ).getDate();
+
+        const card = document.createElement("article");
+        card.className = "month-card";
+
+        const title = document.createElement("div");
+        title.className = "month-title";
+        title.textContent = monthData.name + " " + monthData.year;
+
+        const grid = document.createElement("div");
+        grid.className = "calendar-grid";
+
+        dayNames.forEach(function (day) {
+          const cell = document.createElement("div");
+          cell.className = "day-name";
+          cell.textContent = day;
+          grid.appendChild(cell);
+        });
+
+        for (let i = 0; i < firstDay; i++) {
+          const empty = document.createElement("div");
+          empty.className = "day-cell empty";
+          grid.appendChild(empty);
+        }
+
+        const today = new Date();
+
+        for (let day = 1; day <= totalDays; day++) {
+          const date = new Date(
+            monthData.year,
+            monthData.month,
+            day
+          );
+
+          const cell = document.createElement("div");
+          cell.className = "day-cell";
+          cell.textContent = day;
+
+          if (date.getDay() === 0 || date.getDay() === 6) {
+            cell.classList.add("weekend");
+          }
+
+          if (
+            date.getFullYear() === today.getFullYear() &&
+            date.getMonth() === today.getMonth() &&
+            date.getDate() === today.getDate()
+          ) {
+            cell.classList.add("today");
+          }
+
+          grid.appendChild(cell);
+        }
+
+        card.appendChild(title);
+        card.appendChild(grid);
+
+        return card;
+      }
+
+      function renderCalendar() {
+        const ganjil = document.getElementById("semesterGanjil");
+        const genap = document.getElementById("semesterGenap");
+
+        months.forEach(function (month, index) {
+          const card = createMonth(month);
+
+          if (index < 6) {
+            ganjil.appendChild(card);
+          } else {
+            genap.appendChild(card);
+          }
+        });
+      }
+
+      async function initialize() {
+        const allowed = await checkAccess();
+
+        if (!allowed) return;
+
+        renderCalendar();
+      }
+
+      initialize().catch(function (error) {
+        console.error("Kesalahan kalender:", error);
+      });
+
+    })();
+  </script>
+
+</body>
+</html>
