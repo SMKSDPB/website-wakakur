@@ -26,6 +26,7 @@
   const eventResponsibleInput = $("eventResponsible");
   const eventImplementerInput = $("eventImplementer");
   const eventDescriptionInput = $("eventDescription");
+  const printCalendarButton = $("printCalendarButton");
 
   const categoryColors = {
     "Kegiatan Akademik": "#2563eb",
@@ -134,6 +135,9 @@
 
   addEventButton.addEventListener("click", openEventModal);
   cancelEventButton.addEventListener("click", closeEventModal);
+  printCalendarButton.addEventListener("click", function () {
+  window.print();
+});
 
   eventModal.addEventListener("click", function (event) {
     if (event.target === eventModal) {
