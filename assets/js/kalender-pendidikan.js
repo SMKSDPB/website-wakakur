@@ -426,186 +426,122 @@
 
   // MEMBUAT DAFTAR KEGIATAN BULANAN
 
-  function createMonthAgenda(monthEvents) {
-    const agenda = document.createElement("div");
-    agenda.className = "month-agenda";
+  
+function createMonthAgenda(monthEvents) {
+  const agenda = document.createElement("div");
+  agenda.className = "month-agenda";
 
-    const heading = document.createElement("div");
-    heading.className = "month-agenda-heading";
-    heading.textContent = "DAFTAR KEGIATAN (" + monthEvents.length + ")";
+  const heading = document.createElement("div");
+  heading.className = "month-agenda-heading";
+  heading.textContent = "DAFTAR KEGIATAN (" + monthEvents.length + ")";
 
-    agenda.appendChild(heading);
+  agenda.appendChild(heading);
 
-    if (!monthEvents.length) {
-      const empty = document.createElement("div");
-      empty.className = "month-agenda-empty";
-      empty.textContent = "Belum ada kegiatan.";
-      agenda.appendChild(empty);
-      return agenda;
-    }
-
-    const list = document.createElement("div");
-    const initialLimit = 3;
-    let expanded = false;
-
-    function renderItems() {
-      list.innerHTML = "";
-
-      const visibleEvents = expanded
-        ? monthEvents
-        : monthEvents.slice(0, initialLimit);
-
-      visibleEvents.forEach(function (item) {
-        const eventItem = document.createElement("div");
-        eventItem.className = "month-agenda-item";
-
-        eventItem.style.borderLeftColor =
-          categoryColors[item.category] || categoryColors["Lainnya"];
-
-        const date = document.createElement("div");
-        date.className = "month-agenda-date";
-
-        const start = new Date(item.start_date + "T00:00:00");
-        const end = new Date(
-          (item.end_date || item.start_date) + "T00:00:00"
-        );
-
-        const formatDate = function (value) {
-          return value.toLocaleDateString("id-ID", {
-            day: "numeric",
-            month: "long",
-            year: "numeric"
-          });
-        };
-
-        date.textContent =
-          item.end_date && item.end_date !== item.start_date
-            ? formatDate(start) + " – " + formatDate(end)
-            : formatDate(start);
-
-        const title = document.createElement("div");
-        title.className = "month-agenda-title";
-        title.textContent = item.title;
-
-        const category = document.createElement("span");
-        category.className = "month-agenda-category";
-        category.textContent = item.category || "Lainnya";
-
-        category.style.color =
-          categoryColors[item.category] || categoryColors["Lainnya"];
-
-        const meta = document.createElement("div");
-        meta.className = "month-agenda-meta";
-
-        meta.textContent =
-          "Penanggung jawab: " + (item.responsible_person || "-") +
-          " | Pelaksana: " + (item.implementing_person || "-");
-
-        eventItem.appendChild(date);
-        eventItem.appendChild(title);
-        eventItem.appendChild(category);
-        eventItem.appendChild(meta);
-
-        if (item.description) {
-          const description = document.createElement("div");
-          description.className = "month-agenda-meta";
-          description.textContent = "Keterangan: " + item.description;
-          eventItem.appendChild(description);
-        }
-
-        list.appendChild(eventItem);
-      });
-
-      toggle.textContent = expanded
-        ? "Tampilkan lebih sedikit"
-        : "Lihat seluruh kegiatan (" + monthEvents.length + ")";
-    }
-
-    agenda.appendChild(list);
-
-    if (monthEvents.length > initialLimit) {
-      const toggle = document.createElement("button");
-      toggle.type = "button";
-      toggle.className = "month-agenda-toggle";
-
-      toggle.addEventListener("click", function () {
-        expanded = !expanded;
-        renderItems();
-      });
-
-      agenda.appendChild(toggle);
-      renderItems();
-    } else {
-      expanded = true;
-      renderItemsWithoutToggle();
-    }
-
-    function renderItemsWithoutToggle() {
-      expanded = true;
-
-      monthEvents.forEach(function (item) {
-        const eventItem = document.createElement("div");
-        eventItem.className = "month-agenda-item";
-
-        eventItem.style.borderLeftColor =
-          categoryColors[item.category] || categoryColors["Lainnya"];
-
-        const date = document.createElement("div");
-        date.className = "month-agenda-date";
-
-        const start = new Date(item.start_date + "T00:00:00");
-        const end = new Date(
-          (item.end_date || item.start_date) + "T00:00:00"
-        );
-
-        const formatDate = function (value) {
-          return value.toLocaleDateString("id-ID", {
-            day: "numeric",
-            month: "long",
-            year: "numeric"
-          });
-        };
-
-        date.textContent =
-          item.end_date && item.end_date !== item.start_date
-            ? formatDate(start) + " – " + formatDate(end)
-            : formatDate(start);
-
-        const title = document.createElement("div");
-        title.className = "month-agenda-title";
-        title.textContent = item.title;
-
-        const category = document.createElement("span");
-        category.className = "month-agenda-category";
-        category.textContent = item.category || "Lainnya";
-
-        category.style.color =
-          categoryColors[item.category] || categoryColors["Lainnya"];
-
-        const meta = document.createElement("div");
-        meta.className = "month-agenda-meta";
-        meta.textContent =
-          "Penanggung jawab: " + (item.responsible_person || "-") +
-          " | Pelaksana: " + (item.implementing_person || "-");
-
-        eventItem.appendChild(date);
-        eventItem.appendChild(title);
-        eventItem.appendChild(category);
-        eventItem.appendChild(meta);
-
-        if (item.description) {
-          const description = document.createElement("div");
-          description.className = "month-agenda-meta";
-          description.textContent = "Keterangan: " + item.description;
-          eventItem.appendChild(description);
-        }
-
-        list.appendChild(eventItem);
-      });
-    }
-
+  if (!monthEvents.length) {
+    const empty = document.createElement("div");
+    empty.className = "month-agenda-empty";
+    empty.textContent = "Belum ada kegiatan.";
+    agenda.appendChild(empty);
     return agenda;
   }
+
+  const list = document.createElement("div");
+  agenda.appendChild(list);
+
+  const initialLimit = 3;
+  let expanded = false;
+
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "month-agenda-toggle";
+
+  function renderItems() {
+    list.innerHTML = "";
+
+    const visibleEvents = expanded
+      ? monthEvents
+      : monthEvents.slice(0, initialLimit);
+
+    visibleEvents.forEach(function (item) {
+      const eventItem = document.createElement("div");
+      eventItem.className = "month-agenda-item";
+
+      eventItem.style.borderLeftColor =
+        categoryColors[item.category] || categoryColors["Lainnya"];
+
+      const date = document.createElement("div");
+      date.className = "month-agenda-date";
+
+      const start = new Date(item.start_date + "T00:00:00");
+      const end = new Date(
+        (item.end_date || item.start_date) + "T00:00:00"
+      );
+
+      const formatDate = function (value) {
+        return value.toLocaleDateString("id-ID", {
+          day: "numeric",
+          month: "long",
+          year: "numeric"
+        });
+      };
+
+      date.textContent =
+        item.end_date && item.end_date !== item.start_date
+          ? formatDate(start) + " – " + formatDate(end)
+          : formatDate(start);
+
+      const title = document.createElement("div");
+      title.className = "month-agenda-title";
+      title.textContent = item.title;
+
+      const category = document.createElement("span");
+      category.className = "month-agenda-category";
+      category.textContent = item.category || "Lainnya";
+
+      category.style.color =
+        categoryColors[item.category] || categoryColors["Lainnya"];
+
+      const meta = document.createElement("div");
+      meta.className = "month-agenda-meta";
+
+      meta.textContent =
+        "Penanggung jawab: " + (item.responsible_person || "-") +
+        " | Pelaksana: " + (item.implementing_person || "-");
+
+      eventItem.appendChild(date);
+      eventItem.appendChild(title);
+      eventItem.appendChild(category);
+      eventItem.appendChild(meta);
+
+      if (item.description) {
+        const description = document.createElement("div");
+        description.className = "month-agenda-meta";
+        description.textContent = "Keterangan: " + item.description;
+        eventItem.appendChild(description);
+      }
+
+      list.appendChild(eventItem);
+    });
+
+    toggle.textContent = expanded
+      ? "Tampilkan lebih sedikit"
+      : "Lihat seluruh kegiatan (" + monthEvents.length + ")";
+  }
+
+  if (monthEvents.length > initialLimit) {
+    toggle.addEventListener("click", function () {
+      expanded = !expanded;
+      renderItems();
+    });
+
+    agenda.appendChild(toggle);
+  }
+
+  renderItems();
+
+  return agenda;
+}
+
 
   // DETAIL KEGIATAN SAAT TANGGAL DIKLIK
 
