@@ -314,6 +314,117 @@
         width: 100%;
       }
     }
+/* MODAL FORM KEGIATAN */
+.event-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.55);
+  padding: 20px;
+  align-items: center;
+  justify-content: center;
+}
+
+.event-modal.active {
+  display: flex;
+}
+
+.event-modal-content {
+  background: #fff;
+  width: 100%;
+  max-width: 700px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+}
+
+.event-modal-content h2 {
+  color: #901518;
+  margin: 0 0 20px;
+}
+
+.event-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.event-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.event-form-group.full-width {
+  grid-column: 1 / -1;
+}
+
+.event-form-group label {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.event-form-group input,
+.event-form-group select,
+.event-form-group textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  font: inherit;
+}
+
+.event-form-group textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.event-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.event-modal-actions button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.event-save-button {
+  background: #901518;
+  color: white;
+}
+
+.event-cancel-button {
+  background: #e5e5e5;
+  color: #333;
+}
+
+@media (max-width: 600px) {
+  .event-modal {
+    padding: 10px;
+  }
+
+  .event-modal-content {
+    padding: 18px;
+  }
+
+  .event-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .event-form-group.full-width {
+    grid-column: auto;
+  }
+}
   </style>
 </head>
 
@@ -439,6 +550,107 @@
 
     </section>
 
+  <!-- MODAL TAMBAH / EDIT KEGIATAN -->
+<div class="event-modal" id="eventModal">
+  <div class="event-modal-content">
+
+    <h2 id="eventModalTitle">Tambah Kegiatan</h2>
+
+    <form id="eventForm">
+
+      <input type="hidden" id="eventId">
+
+      <div class="event-form-grid">
+
+        <div class="event-form-group full-width">
+          <label for="eventTitle">Nama Kegiatan *</label>
+          <input
+            type="text"
+            id="eventTitle"
+            maxlength="150"
+            required
+            placeholder="Contoh: Supervisi Akademik Semester Ganjil"
+          >
+        </div>
+
+        <div class="event-form-group">
+          <label for="eventCategory">Kategori *</label>
+          <select id="eventCategory" required>
+            <option value="">Pilih kategori</option>
+            <option value="Kegiatan Akademik">Kegiatan Akademik</option>
+            <option value="Ujian dan Penilaian">Ujian dan Penilaian</option>
+            <option value="Supervisi">Supervisi</option>
+            <option value="Rapat dan Koordinasi">Rapat dan Koordinasi</option>
+            <option value="Libur dan Hari Besar">Libur dan Hari Besar</option>
+            <option value="Kegiatan Sekolah">Kegiatan Sekolah</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+
+        <div class="event-form-group">
+          <label for="eventStartDate">Tanggal Mulai *</label>
+          <input type="date" id="eventStartDate" required>
+        </div>
+
+        <div class="event-form-group">
+          <label for="eventEndDate">Tanggal Selesai</label>
+          <input type="date" id="eventEndDate">
+        </div>
+
+        <div class="event-form-group">
+          <label for="eventResponsible">Penanggung Jawab *</label>
+          <input
+            type="text"
+            id="eventResponsible"
+            maxlength="150"
+            required
+            placeholder="Contoh: Kepala Sekolah"
+          >
+        </div>
+
+        <div class="event-form-group">
+          <label for="eventImplementer">Pelaksana *</label>
+          <input
+            type="text"
+            id="eventImplementer"
+            maxlength="150"
+            required
+            placeholder="Contoh: Wakasek Kurikulum"
+          >
+        </div>
+
+        <div class="event-form-group full-width">
+          <label for="eventDescription">Deskripsi Kegiatan</label>
+          <textarea
+            id="eventDescription"
+            maxlength="2000"
+            placeholder="Keterangan tambahan kegiatan..."
+          ></textarea>
+        </div>
+
+      </div>
+
+      <div class="event-modal-actions">
+        <button
+          type="button"
+          class="event-cancel-button"
+          id="cancelEventButton"
+        >
+          Batal
+        </button>
+
+        <button
+          type="submit"
+          class="event-save-button"
+          id="saveEventButton"
+        >
+          Simpan Kegiatan
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>
     <footer class="page-footer">
       Website Wakakur - SMKS Dua Putra Biinmaffo
     </footer>
