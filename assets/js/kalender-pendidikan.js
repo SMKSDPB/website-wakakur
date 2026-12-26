@@ -11,6 +11,30 @@
 
   // Elemen modal
   const addEventButton = $("addEventButton");
+  // NAVIGASI ANTAR SEMESTER
+function updateSemesterSlide() {
+  const isGanjil = currentSemesterSlide === 0;
+
+  ganjilSlide.classList.toggle("active", isGanjil);
+  genapSlide.classList.toggle("active", !isGanjil);
+
+  previousSemesterButton.disabled = isGanjil;
+  nextSemesterButton.disabled = !isGanjil;
+
+  semesterIndicator.textContent = isGanjil
+    ? "SEMESTER GANJIL — 1 / 2"
+    : "SEMESTER GENAP — 2 / 2";
+}
+
+previousSemesterButton.addEventListener("click", function () {
+  currentSemesterSlide = 0;
+  updateSemesterSlide();
+});
+
+nextSemesterButton.addEventListener("click", function () {
+  currentSemesterSlide = 1;
+  updateSemesterSlide();
+});
   const eventModal = $("eventModal");
   const eventForm = $("eventForm");
   const eventModalTitle = $("eventModalTitle");
@@ -27,6 +51,14 @@
   const eventImplementerInput = $("eventImplementer");
   const eventDescriptionInput = $("eventDescription");
   const printCalendarButton = $("printCalendarButton");
+  // NAVIGASI SLIDE SEMESTER
+const ganjilSlide = $("semesterSlideGanjil");
+const genapSlide = $("semesterSlideGenap");
+const previousSemesterButton = $("previousSemesterButton");
+const nextSemesterButton = $("nextSemesterButton");
+const semesterIndicator = $("semesterIndicator");
+
+let currentSemesterSlide = 0;
 
   const categoryColors = {
     "Kegiatan Akademik": "#2563eb",
@@ -311,6 +343,7 @@
       alert(error.message);
       return;
     }
+    
 
     const { startYear, endYear } = parts;
 
@@ -320,12 +353,15 @@
 
       const card = createMonth(month, year);
 
-      if (monthIndex < 6) {
+            if (monthIndex < 6) {
         ganjilContainer.appendChild(card);
       } else {
         genapContainer.appendChild(card);
       }
     }
+
+    // Kembali ke semester ganjil setelah kalender dimuat
+    updateSemesterSlide();
   }
 
   // MEMBUAT KALENDER SETIAP BULAN
