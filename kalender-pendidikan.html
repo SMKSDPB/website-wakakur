@@ -331,10 +331,15 @@
 .month-agenda-meta {
   display: none;
 }
+    /* Sembunyikan kategori pada tampilan layar */
+.month-agenda-category {
+  display: none;
+}
 
 /* Tampilkan kembali informasi saat kalender dicetak */
 @media print {
-  .month-agenda-meta {
+  .month-agenda-meta,
+  .month-agenda-category {
     display: block !important;
   }
 }
