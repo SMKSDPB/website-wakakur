@@ -120,6 +120,56 @@
 .semester-section.active {
   display: block;
 }
+    /* REKAPITULASI KALENDER PENDIDIKAN */
+.semester-recap {
+  margin-top: 20px;
+}
+
+.recap-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--gold);
+  border-radius: 10px;
+  padding: 18px;
+}
+
+.recap-card h3 {
+  margin: 0 0 15px;
+  color: var(--maroon);
+  font-size: 15px;
+}
+
+.recap-items {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.recap-item {
+  background: #fafafa;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.recap-item span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.recap-item strong {
+  color: var(--maroon);
+  font-size: 20px;
+}
+
+@media (max-width: 600px) {
+  .recap-items {
+    grid-template-columns: 1fr;
+  }
+}
 
 /* NAVIGASI SLIDE SEMESTER */
 .semester-navigation {
