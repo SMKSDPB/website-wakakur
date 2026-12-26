@@ -62,14 +62,14 @@ nextSemesterButton.addEventListener("click", function () {
 });
 
   const categoryColors = {
-    "Kegiatan Akademik": "#2563eb",
-    "Ujian dan Penilaian": "#dc2626",
-    "Supervisi": "#9333ea",
-    "Rapat dan Koordinasi": "#d4a017",
-    "Libur dan Hari Besar": "#16a34a",
-    "Kegiatan Sekolah": "#901518",
-    "Lainnya": "#6b7280"
-  };
+  "Kegiatan Akademik": "#16a34a",
+  "Ujian dan Penilaian": "#eab308",
+  "Supervisi": "#16a34a",
+  "Rapat dan Koordinasi": "#16a34a",
+  "Libur dan Hari Besar": "#dc2626",
+  "Kegiatan Sekolah": "#16a34a",
+  "Lainnya": "#6b7280"
+};
 
   const monthNames = [
     "JANUARI", "FEBRUARI", "MARET", "APRIL",
