@@ -8,6 +8,8 @@
   const academicYearInput = $("academicYear");
   const ganjilContainer = $("semesterGanjil");
   const genapContainer = $("semesterGenap");
+  const recapGanjil = $("recapGanjil");
+const recapGenap = $("recapGenap");
 
   // Elemen modal
   const addEventButton = $("addEventButton");
