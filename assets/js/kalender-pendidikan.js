@@ -189,24 +189,8 @@ window.addEventListener("afterprint", function () {
     "print-ganjil",
     "print-genap",
     "print-both"
-  });
+  );
 });
-
-  eventModal.addEventListener("click", function (event) {
-    if (event.target === eventModal) {
-      closeEventModal();
-    }
-  });
-
-  document.addEventListener("keydown", function (event) {
-    if (
-      event.key === "Escape" &&
-      eventModal.classList.contains("active")
-    ) {
-      closeEventModal();
-    }
-  });
-
   // MENYIMPAN KEGIATAN BARU
 
   eventForm.addEventListener("submit", async function (event) {
