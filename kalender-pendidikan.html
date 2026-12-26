@@ -327,6 +327,17 @@
   color: #555;
   line-height: 1.6;
 }
+    /* Sembunyikan penanggung jawab dan pelaksana pada layar */
+.month-agenda-meta {
+  display: none;
+}
+
+/* Tampilkan kembali informasi saat kalender dicetak */
+@media print {
+  .month-agenda-meta {
+    display: block !important;
+  }
+}
 
 .month-agenda-toggle {
   display: block;
