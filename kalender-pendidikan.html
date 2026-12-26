@@ -673,12 +673,35 @@
   margin: 10mm;
 }
 
-@media print {
+/* KOP SURAT: TERSEMBUNYI PADA TAMPILAN BIASA */
+.print-letterhead {
+  display: none;
+}
+    @media print {
   body {
     background: #fff !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
+      /* PENGATURAN KOP SURAT SAAT CETAK */
+.print-letterhead {
+  display: none !important;
+}
+
+body.print-with-letterhead .print-letterhead {
+  display: block !important;
+  width: 100%;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+body.print-with-letterhead .print-letterhead img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 35mm;
+  object-fit: contain;
+}
 
   .calendar-container {
     width: 100% !important;
@@ -775,6 +798,13 @@ body.print-both #semesterSlideGenap {
 <body>
 
   <main class="calendar-container">
+    <!-- KOP SURAT RESMI UNTUK CETAK -->
+<div id="printLetterhead" class="print-letterhead">
+  <img
+    src="https://ogjzxmujvytucwdhnxxw.supabase.co/storage/v1/object/public/identitas-website/kop-surat-smks-dua-putra.jpg"
+    alt="Kop Surat Resmi SMKS Dua Putra Biinmaffo"
+  >
+</div>
 
     <a href="administrasi-kurikulum.html" class="back-link">
       ← Kembali ke Administrasi Kurikulum
@@ -805,7 +835,12 @@ body.print-both #semesterSlideGenap {
   <option value="genap">Semester Genap</option>
 </select>
 
-  <button type="button" class="btn-secondary" id="printCalendarButton">
+<label class="print-letterhead-option">
+  <input type="checkbox" id="includeLetterhead">
+  Gunakan Kop Surat
+</label>
+
+<button type="button" class="btn-secondary" id="printCalendarButton">
   Cetak
 </button>
 
