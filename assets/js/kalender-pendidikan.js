@@ -11,11 +11,6 @@
 
   // Elemen modal
   const addEventButton = $("addEventButton");
-
-nextSemesterButton.addEventListener("click", function () {
-  currentSemesterSlide = 1;
-  updateSemesterSlide();
-});
   const eventModal = $("eventModal");
   const eventForm = $("eventForm");
   const eventModalTitle = $("eventModalTitle");
