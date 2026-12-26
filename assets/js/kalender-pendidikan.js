@@ -386,7 +386,34 @@ function calculateSemesterRecap(startDate, endDate) {
     examDays: examDates.size
   };
 }
+// MENAMPILKAN REKAPITULASI SEMESTER
 
+function renderSemesterRecap(container, startDate, endDate) {
+  const recap = calculateSemesterRecap(startDate, endDate);
+
+  container.innerHTML = `
+    <div class="recap-card">
+      <h3>Rekapitulasi Kalender Pendidikan</h3>
+
+      <div class="recap-items">
+        <div class="recap-item">
+          <span>Hari Efektif</span>
+          <strong>${recap.effectiveDays} hari</strong>
+        </div>
+
+        <div class="recap-item">
+          <span>Hari Libur</span>
+          <strong>${recap.holidayDays} hari</strong>
+        </div>
+
+        <div class="recap-item">
+          <span>Hari Ujian</span>
+          <strong>${recap.examDays} hari</strong>
+        </div>
+      </div>
+    </div>
+  `;
+}
   // MENAMPILKAN KALENDER 12 BULAN
 
   function renderCalendar() {
