@@ -335,6 +335,57 @@ window.addEventListener("afterprint", function () {
         return a.start_date.localeCompare(b.start_date);
       });
   }
+  // MENGHITUNG REKAPITULASI SEMESTER
+
+function calculateSemesterRecap(startDate, endDate) {
+  let weekdays = 0;
+
+  const holidayDates = new Set();
+  const examDates = new Set();
+
+  const currentDate = new Date(startDate + "T12:00:00");
+  const lastDate = new Date(endDate + "T12:00:00");
+
+  while (currentDate <= lastDate) {
+    const day = currentDate.getDay();
+
+    // Hanya menghitung Senin sampai Jumat
+    if (day >= 1 && day <= 5) {
+      weekdays++;
+
+      const dateString = [
+        currentDate.getFullYear(),
+        String(currentDate.getMonth() + 1).padStart(2, "0"),
+        String(currentDate.getDate()).padStart(2, "0")
+      ].join("-");
+
+      const dailyEvents = getEventsForDate(dateString);
+
+      dailyEvents.forEach(function (item) {
+        if (item.category === "Libur dan Hari Besar") {
+          holidayDates.add(dateString);
+        }
+
+        if (item.category === "Ujian dan Penilaian") {
+          examDates.add(dateString);
+        }
+      });
+    }
+
+    currentDate.setDate(currentDate.getDate() + 1);
+  }
+
+  const excludedDates = new Set([
+    ...holidayDates,
+    ...examDates
+  ]);
+
+  return {
+    effectiveDays: weekdays - excludedDates.size,
+    holidayDays: holidayDates.size,
+    examDays: examDates.size
+  };
+}
 
   // MENAMPILKAN KALENDER 12 BULAN
 
