@@ -112,9 +112,50 @@
       color: #333;
     }
 
-    .semester-section {
-      margin-bottom: 28px;
-    }
+ .semester-section {
+  display: none;
+  margin-bottom: 28px;
+}
+
+.semester-section.active {
+  display: block;
+}
+
+/* NAVIGASI SLIDE SEMESTER */
+.semester-navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 18px;
+}
+
+.semester-navigation button {
+  border: none;
+  border-radius: 7px;
+  padding: 10px 18px;
+  background: var(--maroon);
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.semester-navigation button:disabled {
+  background: #d1d5db;
+  color: #6b7280;
+  cursor: not-allowed;
+}
+
+.semester-indicator {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--maroon);
+  text-align: center;
+}
 
     .semester-heading {
       display: flex;
@@ -570,9 +611,10 @@
   }
 
   .semester-section {
-    margin-bottom: 12px;
-    page-break-inside: auto;
-  }
+  display: block !important;
+  margin-bottom: 12px;
+  page-break-inside: auto;
+}
 
   .semester-heading {
     margin-bottom: 8px;
@@ -670,6 +712,28 @@
 </div>
 
     </section>
+    <div class="semester-navigation">
+
+  <button
+    type="button"
+    id="previousSemesterButton"
+    disabled
+  >
+    ← Sebelumnya
+  </button>
+
+  <span class="semester-indicator" id="semesterIndicator">
+    SEMESTER GANJIL — 1 / 2
+  </span>
+
+  <button
+    type="button"
+    id="nextSemesterButton"
+  >
+    Berikutnya →
+  </button>
+
+</div>
 
     <div class="calendar-note">
       <strong>Informasi:</strong>
@@ -678,7 +742,7 @@
       Pengelolaan kegiatan akan diaktifkan pada tahap integrasi berikutnya.
     </div>
 
-    <section class="semester-section">
+    <section class="semester-section active" id="semesterSlideGanjil">
 
       <div class="semester-heading">
         <h2>SEMESTER GANJIL</h2>
@@ -689,7 +753,7 @@
 
     </section>
 
-    <section class="semester-section">
+    <section class="semester-section" id="semesterSlideGenap">
 
       <div class="semester-heading">
         <h2>SEMESTER GENAP</h2>
