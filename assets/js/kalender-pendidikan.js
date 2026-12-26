@@ -30,6 +30,7 @@ const recapGenap = $("recapGenap");
   const eventDescriptionInput = $("eventDescription");
   const printCalendarButton = $("printCalendarButton");
   const printSemesterSelect = $("printSemesterSelect");
+  const includeLetterhead = $("includeLetterhead");
   // NAVIGASI SLIDE SEMESTER
 const ganjilSlide = $("semesterSlideGanjil");
 const genapSlide = $("semesterSlideGenap");
@@ -177,10 +178,16 @@ printCalendarButton.addEventListener("click", function () {
   document.body.classList.remove(
     "print-ganjil",
     "print-genap",
-    "print-both"
+    "print-both",
+    "print-with-letterhead"
   );
 
   document.body.classList.add("print-" + selectedSemester);
+
+  // Tampilkan kop surat jika checkbox dicentang
+  if (includeLetterhead.checked) {
+    document.body.classList.add("print-with-letterhead");
+  }
 
   window.print();
 });
@@ -190,7 +197,8 @@ window.addEventListener("afterprint", function () {
   document.body.classList.remove(
     "print-ganjil",
     "print-genap",
-    "print-both"
+    "print-both",
+    "print-with-letterhead"
   );
 });
   // MENYIMPAN KEGIATAN BARU
