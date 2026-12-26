@@ -11,25 +11,6 @@
 
   // Elemen modal
   const addEventButton = $("addEventButton");
-  // NAVIGASI ANTAR SEMESTER
-function updateSemesterSlide() {
-  const isGanjil = currentSemesterSlide === 0;
-
-  ganjilSlide.classList.toggle("active", isGanjil);
-  genapSlide.classList.toggle("active", !isGanjil);
-
-  previousSemesterButton.disabled = isGanjil;
-  nextSemesterButton.disabled = !isGanjil;
-
-  semesterIndicator.textContent = isGanjil
-    ? "SEMESTER GANJIL — 1 / 2"
-    : "SEMESTER GENAP — 2 / 2";
-}
-
-previousSemesterButton.addEventListener("click", function () {
-  currentSemesterSlide = 0;
-  updateSemesterSlide();
-});
 
 nextSemesterButton.addEventListener("click", function () {
   currentSemesterSlide = 1;
@@ -59,6 +40,30 @@ const nextSemesterButton = $("nextSemesterButton");
 const semesterIndicator = $("semesterIndicator");
 
 let currentSemesterSlide = 0;
+  // NAVIGASI ANTAR SEMESTER
+function updateSemesterSlide() {
+  const isGanjil = currentSemesterSlide === 0;
+
+  ganjilSlide.classList.toggle("active", isGanjil);
+  genapSlide.classList.toggle("active", !isGanjil);
+
+  previousSemesterButton.disabled = isGanjil;
+  nextSemesterButton.disabled = !isGanjil;
+
+  semesterIndicator.textContent = isGanjil
+    ? "SEMESTER GANJIL — 1 / 2"
+    : "SEMESTER GENAP — 2 / 2";
+}
+
+previousSemesterButton.addEventListener("click", function () {
+  currentSemesterSlide = 0;
+  updateSemesterSlide();
+});
+
+nextSemesterButton.addEventListener("click", function () {
+  currentSemesterSlide = 1;
+  updateSemesterSlide();
+});
 
   const categoryColors = {
     "Kegiatan Akademik": "#2563eb",
