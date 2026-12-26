@@ -444,6 +444,19 @@ function renderSemesterRecap(container, startDate, endDate) {
         genapContainer.appendChild(card);
       }
     }
+        // REKAPITULASI SEMESTER GANJIL
+    renderSemesterRecap(
+      recapGanjil,
+      `${startYear}-07-01`,
+      `${startYear}-12-31`
+    );
+
+    // REKAPITULASI SEMESTER GENAP
+    renderSemesterRecap(
+      recapGenap,
+      `${endYear}-01-01`,
+      `${endYear}-06-30`
+    );
 
     // Kembali ke semester ganjil setelah kalender dimuat
     updateSemesterSlide();
