@@ -27,6 +27,7 @@
   const eventImplementerInput = $("eventImplementer");
   const eventDescriptionInput = $("eventDescription");
   const printCalendarButton = $("printCalendarButton");
+  const printSemesterSelect = $("printSemesterSelect");
   // NAVIGASI SLIDE SEMESTER
 const ganjilSlide = $("semesterSlideGanjil");
 const genapSlide = $("semesterSlideGenap");
@@ -167,8 +168,28 @@ nextSemesterButton.addEventListener("click", function () {
 
   addEventButton.addEventListener("click", openEventModal);
   cancelEventButton.addEventListener("click", closeEventModal);
-  printCalendarButton.addEventListener("click", function () {
+  // CETAK BERDASARKAN PILIHAN SEMESTER
+printCalendarButton.addEventListener("click", function () {
+  const selectedSemester = printSemesterSelect.value;
+
+  document.body.classList.remove(
+    "print-ganjil",
+    "print-genap",
+    "print-both"
+  );
+
+  document.body.classList.add("print-" + selectedSemester);
+
   window.print();
+});
+
+// KEMBALIKAN TAMPILAN SETELAH CETAK
+window.addEventListener("afterprint", function () {
+  document.body.classList.remove(
+    "print-ganjil",
+    "print-genap",
+    "print-both"
+  });
 });
 
   eventModal.addEventListener("click", function (event) {
