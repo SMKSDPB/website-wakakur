@@ -758,25 +758,25 @@ body.print-both #semesterSlideGenap {
     border-left: 5px solid #f5d66e;
   }
 
-  .months-grid {
-  display: block !important;
-  width: 100%;
-  font-size: 0;
+  /* TATA LETAK CETAK: 3 KOLOM × 2 BARIS */
+.months-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(2, auto);
+  gap: 6px !important;
+  width: 100% !important;
+  align-items: start;
 }
 
 .month-card {
-  display: inline-block;
-  vertical-align: top;
-  width: 31.5%;
-  margin: 0 1% 8px 0;
-  font-size: 12px;
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  font-size: 10px !important;
   break-inside: avoid;
   page-break-inside: avoid;
   border: 1px solid #bbb;
-}
-
-.month-card:nth-child(3n) {
-  margin-right: 0;
 }
 }
 </style>
