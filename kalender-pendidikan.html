@@ -778,6 +778,62 @@ body.print-both #semesterSlideGenap {
   page-break-inside: avoid;
   border: 1px solid #bbb;
 }
+      /* PEMADATAN KALENDER SAAT CETAK */
+
+.month-title {
+  padding: 5px !important;
+  font-size: 10px !important;
+}
+
+.calendar-grid {
+  padding: 4px !important;
+  gap: 2px !important;
+}
+
+.day-cell {
+  min-height: 19px !important;
+  font-size: 9px !important;
+  border-radius: 2px !important;
+}
+
+.day-name {
+  font-size: 8px !important;
+  padding: 2px 0 !important;
+}
+
+.day-cell.has-event {
+  gap: 1px !important;
+  padding: 1px !important;
+}
+
+.event-dot {
+  width: 4px !important;
+  height: 4px !important;
+}
+
+.month-agenda {
+  padding: 5px !important;
+}
+
+.month-agenda-heading {
+  font-size: 9px !important;
+  margin-bottom: 4px !important;
+  padding-bottom: 3px !important;
+}
+
+.month-agenda-item {
+  padding: 3px 0 3px 5px !important;
+  border-left-width: 2px !important;
+}
+
+.month-agenda-date,
+.month-agenda-title,
+.month-agenda-responsible,
+.month-agenda-category {
+  font-size: 8px !important;
+  margin-bottom: 2px !important;
+  line-height: 1.2 !important;
+}
 }
 </style>
 </head>
