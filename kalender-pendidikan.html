@@ -755,43 +755,24 @@ body.print-both #semesterSlideGenap {
   }
 
   .months-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 8px;
-  }
+  display: block !important;
+  width: 100%;
+  font-size: 0;
+}
 
-  .month-card {
-    break-inside: avoid;
-    border: 1px solid #bbb;
-  }
+.month-card {
+  display: inline-block;
+  vertical-align: top;
+  width: 31.5%;
+  margin: 0 1% 8px 0;
+  font-size: 12px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  border: 1px solid #bbb;
+}
 
-  .month-title {
-    background: #901518 !important;
-    color: #fff !important;
-  }
-
-  .month-agenda {
-    padding: 7px;
-  }
-
-  .month-agenda-item {
-    break-inside: avoid;
-  }
-
-  .month-agenda-category,
-  .day-cell,
-  .legend-color {
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-  }
-
-  .legend-card {
-    break-inside: avoid;
-    margin-top: 10px;
-  }
-
-  .day-cell {
-    min-height: 25px;
-  }
+.month-card:nth-child(3n) {
+  margin-right: 0;
 }
 </style>
 </head>
