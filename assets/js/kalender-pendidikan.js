@@ -639,7 +639,7 @@ function createMonthAgenda(monthEvents) {
       categoryColors[item.category] || categoryColors["Lainnya"];
 
     const meta = document.createElement("div");
-    meta.className = "month-agenda-meta";
+    meta.className = "month-agenda-meta month-agenda-responsible";
 
     meta.textContent =
       "Penanggung jawab: " + (item.responsible_person || "-") +
@@ -652,7 +652,7 @@ function createMonthAgenda(monthEvents) {
 
     if (item.description) {
       const description = document.createElement("div");
-      description.className = "month-agenda-meta";
+      description.className = "month-agenda-meta month-agenda-description";
       description.textContent = "Keterangan: " + item.description;
       eventItem.appendChild(description);
     }
